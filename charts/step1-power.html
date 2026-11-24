@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 1 — Charging Power Over Time (D3.js)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 2rem;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .card {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.25rem;
+    }
+
+    p.subtitle {
+      margin: 0 0 1.25rem;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    /* Style the SVG elements we create with D3 */
+    .axis text {
+      fill: #475569;
+      font-size: 12px;
+    }
+
+    .axis path,
+    .axis line {
+      stroke: #cbd5e1;
+    }
+
+    .grid line {
+      stroke: #e2e8f0;
+      stroke-dasharray: 3, 3;
+    }
+
+    .grid path {
+      stroke: none;
+    }
+
+    .axis-label {
+      fill: #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .power-line {
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 2;
+    }
+
+    .error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Phone Charging Power Over Time</h1>
+    <p class="subtitle">
+      Source: <code>data/20261123-techno-spark-readings.csv</code> — Tecno Spark (2026-11-23)
+    </p>
+    <div id="chart"></div>
+  </div>
+
+  <!-- Load D3 v7 from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script>
+    // =========================================================================
+    // 1. DIMENSIONS & MARGINS (the classic "D3 Margin Convention")
+    //    Outer width/height = full SVG size.
+    //    Inner width/height = plot area inside the margins (leaves room for axes).
+    // =========================================================================
+    const outerWidth = 880;
+    const outerHeight = 420;
+    const margin = { top: 20, right: 30, bottom: 50, left: 60 };
+
+    const width = outerWidth - margin.left - margin.right;
+    const height = outerHeight - margin.top - margin.bottom;
+
+    // =========================================================================
+    // 2. CREATE THE SVG CANVAS
+    //    We add an <svg>, then an inner <g> shifted by (margin.left, margin.top).
+    //    Everything we draw inside `g` uses coordinates (0, 0) to (width, height).
+    // =========================================================================
+    const svg = d3.select("#chart")
+      .append("svg")
+      .attr("viewBox", `0 0 ${outerWidth} ${outerHeight}`)
+      .style("width", "100%")
+      .style("height", "auto");
+
+    const g = svg.append("g")
+      .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+    // =========================================================================
+    // 3. LOAD & PARSE THE CSV
+    //    d3.csv() fetches the file and runs the row-conversion function on each row.
+    // =========================================================================
+    const csvPath = "../data/20261123-techno-spark-readings.csv";
+
+    // Helper to parse "2026-11-23 08:24:18" into a JavaScript Date object
+    const parseTime = d3.timeParse("%Y-%m-%d %H:%M:%S");
+
+    d3.csv(csvPath, (row) => ({
+      time: parseTime(`${row.date} ${row.ccs_time}`),
+      powerW: +row.activePowerW // unary "+" converts string -> number
+    }))
+      .then((rawData) => {
+        // The smart plug logs multiple events (voltage, current, power...) at
+        // the same second. Using a Map keyed by timestamp keeps one point per second.
+        const byTimestamp = new Map();
+        for (const d of rawData) {
+          if (d.time && !Number.isNaN(d.powerW)) {
+            byTimestamp.set(d.time.getTime(), d);
+          }
+        }
+        const data = Array.from(byTimestamp.values())
+          .sort((a, b) => a.time - b.time);
+
+        // =====================================================================
+        // 4. SCALES (map data values -> pixel positions)
+        //    - domain = [min, max] in your data
+        //    - range  = [start, end] in pixels
+        //    Note: SVG y=0 is at the TOP, so y range is [height, 0] (inverted).
+        // =====================================================================
+        const xScale = d3.scaleTime()
+          .domain(d3.extent(data, (d) => d.time))
+          .range([0, width]);
+
+        const yScale = d3.scaleLinear()
+          .domain([0, d3.max(data, (d) => d.powerW)])
+          .nice() // rounds the top tick up cleanly (e.g. 18.7 -> 20)
+          .range([height, 0]);
+
+        // =====================================================================
+        // 5. GRIDLINES & AXES
+        //    d3.axisBottom / d3.axisLeft generate tick marks and labels for a scale.
+        // =====================================================================
+
+        // Subtle horizontal gridlines
+        g.append("g")
+          .attr("class", "grid")
+          .call(
+            d3.axisLeft(yScale)
+              .ticks(6)
+              .tickSize(-width)
+              .tickFormat("")
+          );
+
+        // X-axis (Time) along the bottom
+        g.append("g")
+          .attr("class", "axis")
+          .attr("transform", `translate(0, ${height})`)
+          .call(d3.axisBottom(xScale).ticks(8).tickFormat(d3.timeFormat("%H:%M")));
+
+        // Y-axis (Power in Watts) along the left
+        g.append("g")
+          .attr("class", "axis")
+          .call(d3.axisLeft(yScale).ticks(6));
+
+        // Axis labels
+        g.append("text")
+          .attr("class", "axis-label")
+          .attr("x", width / 2)
+          .attr("y", height + 40)
+          .attr("text-anchor", "middle")
+          .text("Time (HH:MM)");
+
+        g.append("text")
+          .attr("class", "axis-label")
+          .attr("transform", "rotate(-90)")
+          .attr("x", -height / 2)
+          .attr("y", -44)
+          .attr("text-anchor", "middle")
+          .text("Active Power (W)");
+
+        // =====================================================================
+        // 6. LINE GENERATOR & DRAW THE PATH
+        //    d3.line() turns an array of data points into an SVG path string ("M...L...").
+        // =====================================================================
+        const line = d3.line()
+          .x((d) => xScale(d.time))
+          .y((d) => yScale(d.powerW));
+
+        g.append("path")
+          .datum(data) // bind the entire array to a single <path> element
+          .attr("class", "power-line")
+          .attr("d", line);
+      })
+      .catch((err) => {
+        d3.select("#chart")
+          .append("div")
+          .attr("class", "error")
+          .html(
+            `<strong>Could not load CSV:</strong> ${err.message}<br/>` +
+            `Tip: Browsers block loading local CSVs over <code>file://</code>. ` +
+            `Run a local server from the project root (e.g. <code>npx serve .</code> or <code>python -m http.server</code>) ` +
+            `and open <code>/charts/step1-power.html</code>.`
+          );
+      });
+  </script>
+</body>
+</html>

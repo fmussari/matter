@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xiaomi 12 Pro — Nov 22 vs. Nov 23 Charging Comparison (D3.js)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 2rem;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .steps-nav {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .steps-nav a {
+      color: #475569;
+      background: #ffffff;
+      text-decoration: none;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .steps-nav a:hover {
+      background: #f1f5f9;
+    }
+
+    .steps-nav a.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.25rem;
+    }
+
+    p.subtitle {
+      margin: 0 0 1rem;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-box {
+      border: 1px solid #e2e8f0;
+      border-left-width: 4px;
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      background: #f8fafc;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .stat-title {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      color: #0f172a;
+    }
+
+    .stat-meta {
+      color: #475569;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+      color: #334155;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      position: relative;
+    }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .tooltip-time {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      color: #e2e8f0;
+    }
+
+    .tooltip-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tooltip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .tooltip-clock {
+      color: #94a3b8;
+      font-size: 0.76rem;
+    }
+
+    /* SVG styles */
+    .axis text {
+      fill: #475569;
+      font-size: 12px;
+    }
+
+    .axis path,
+    .axis line {
+      stroke: #cbd5e1;
+    }
+
+    .grid line {
+      stroke: #e2e8f0;
+      stroke-dasharray: 3, 3;
+    }
+
+    .grid path {
+      stroke: none;
+    }
+
+    .axis-label {
+      fill: #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .line-nov22 {
+      fill: none;
+      stroke: #ea580c;
+      stroke-width: 2.2;
+    }
+
+    .line-nov23 {
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 2.2;
+    }
+
+    .crosshair-line {
+      stroke: #64748b;
+      stroke-width: 1;
+      stroke-dasharray: 3, 3;
+    }
+
+    .focus-dot {
+      stroke: #ffffff;
+      stroke-width: 2;
+    }
+
+    .error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav class="steps-nav">
+      <a href="step1-power.html">Step 1: Power</a>
+      <a href="step2-power-and-battery.html">Step 2: + Battery</a>
+      <a href="step3-interactive.html">Step 3: All 3 Phones</a>
+      <a href="xiaomi-12-pro-compare.html" class="active">Xiaomi 12 Pro: Nov 22 vs 23</a>
+    </nav>
+
+    <section class="card">
+      <h1>Xiaomi 12 Pro — Charging Power Comparison (Nov 22 vs. Nov 23)</h1>
+      <p class="subtitle">
+        Aligned to <strong>t = 0 min</strong> when each session starts drawing power (pre-charge idle trimmed so both curves overlap directly).
+      </p>
+
+      <div id="stats" class="stats-grid"></div>
+
+      <div class="legend">
+        <div class="legend-item">
+          <span class="swatch" style="background: #ea580c;"></span>
+          Nov 22 (<code>20261122-xiami-pro-readings.csv</code>)
+        </div>
+        <div class="legend-item">
+          <span class="swatch" style="background: #2563eb;"></span>
+          Nov 23 (<code>20261123-xiaomi-12-pro-readings.csv</code>)
+        </div>
+      </div>
+
+      <div id="wrap-compare" class="chart-wrap">
+        <div id="chart-compare"></div>
+        <div id="tooltip-compare" class="tooltip"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script>
+    const outerWidth = 880;
+    const outerHeight = 420;
+    const margin = { top: 20, right: 30, bottom: 50, left: 60 };
+
+    const width = outerWidth - margin.left - margin.right;
+    const height = outerHeight - margin.top - margin.bottom;
+
+    const svg = d3.select("#chart-compare")
+      .append("svg")
+      .attr("viewBox", `0 0 ${outerWidth} ${outerHeight}`)
+      .style("width", "100%")
+      .style("height", "auto");
+
+    const g = svg.append("g")
+      .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+    const formatHMS = d3.timeFormat("%H:%M:%S");
+
+    // Helper: deduplicate rows by timestamp, trim long idle periods,
+    // and compute elapsed minutes relative to first active power draw (t = 0).
+    function prepareSession(rawRows) {
+      const byTimestamp = new Map();
+      for (const d of rawRows) {
+        if (!Number.isNaN(d.time.getTime()) && !Number.isNaN(d.powerW)) {
+          byTimestamp.set(d.time.getTime(), d);
+        }
+      }
+      const sorted = Array.from(byTimestamp.values()).sort((a, b) => a.time - b.time);
+
+      const firstActive = sorted.findIndex((d) => d.powerW > 0);
+      let lastActive = -1;
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        if (sorted[i].powerW > 0) {
+          lastActive = i;
+          break;
+        }
+      }
+
+      if (firstActive === -1) return { points: [], stats: null };
+
+      // Keep 1 zero-watt point before start and 1 after end for clean edges
+      const startIdx = Math.max(0, firstActive - 1);
+      const endIdx = Math.min(sorted.length - 1, lastActive + 1);
+      const t0 = sorted[firstActive].time;
+
+      const points = sorted.slice(startIdx, endIdx + 1).map((d) => ({
+        ...d,
+        elapsedMin: (d.time - t0) / 60000
+      }));
+
+      // Estimate energy (Wh) by integrating activePowerW over time (trapezoidal rule)
+      let energyWh = 0;
+      for (let i = 1; i < points.length; i++) {
+        const dtHours = (points[i].time - points[i - 1].time) / 3600000;
+        energyWh += 0.5 * (points[i - 1].powerW + points[i].powerW) * dtHours;
+      }
+
+      const peakW = d3.max(points, (d) => d.powerW);
+      const durationMin = (sorted[lastActive].time - sorted[firstActive].time) / 60000;
+
+      return {
+        points,
+        stats: {
+          startClock: formatHMS(sorted[firstActive].time),
+          endClock: formatHMS(sorted[lastActive].time),
+          durationMin,
+          peakW,
+          energyWh
+        }
+      };
+    }
+
+    function formatMinSec(minutes) {
+      const sign = minutes < 0 ? "-" : "";
+      const totalSec = Math.round(Math.abs(minutes) * 60);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${sign}${m}m ${String(s).padStart(2, "0")}s`;
+    }
+
+    const loadCsv = (path) =>
+      d3.csv(path, (row) => ({
+        time: new Date(`${row.date}T${row.ccs_time}-04:00`),
+        powerW: +row.activePowerW
+      }));
+
+    Promise.all([
+      loadCsv("../data/20261122-xiami-pro-readings.csv"),
+      loadCsv("../data/20261123-xiaomi-12-pro-readings.csv")
+    ])
+      .then(([rawNov22, rawNov23]) => {
+        const nov22 = prepareSession(rawNov22);
+        const nov23 = prepareSession(rawNov23);
+
+        // Render summary stats cards
+        const summaries = [
+          { label: "Nov 22 Session", color: "#ea580c", stats: nov22.stats },
+          { label: "Nov 23 Session", color: "#2563eb", stats: nov23.stats }
+        ];
+
+        d3.select("#stats")
+          .selectAll(".stat-box")
+          .data(summaries)
+          .join("div")
+          .attr("class", "stat-box")
+          .style("border-left-color", (d) => d.color)
+          .html((d) =>
+            `<div class="stat-title">${d.label}</div>` +
+            `<div class="stat-meta">` +
+              `Window: <strong>${d.stats.startClock} – ${d.stats.endClock}</strong> (${d.stats.durationMin.toFixed(1)} min)<br/>` +
+              `Peak: <strong>${d.stats.peakW.toFixed(1)} W</strong> · ` +
+              `Integrated Energy: <strong>${d.stats.energyWh.toFixed(1)} Wh</strong>` +
+            `</div>`
+          );
+
+        // Shared scales across both sessions
+        const allPoints = [...nov22.points, ...nov23.points];
+
+        const xScale = d3.scaleLinear()
+          .domain(d3.extent(allPoints, (d) => d.elapsedMin))
+          .nice()
+          .range([0, width]);
+
+        const yScale = d3.scaleLinear()
+          .domain([0, d3.max(allPoints, (d) => d.powerW)])
+          .nice()
+          .range([height, 0]);
+
+        // Gridlines & axes
+        g.append("g")
+          .attr("class", "grid")
+          .call(
+            d3.axisLeft(yScale)
+              .ticks(7)
+              .tickSize(-width)
+              .tickFormat("")
+          );
+
+        g.append("g")
+          .attr("class", "axis")
+          .attr("transform", `translate(0, ${height})`)
+          .call(d3.axisBottom(xScale).ticks(8).tickFormat((d) => `${d} min`));
+
+        g.append("g")
+          .attr("class", "axis")
+          .call(d3.axisLeft(yScale).ticks(7));
+
+        g.append("text")
+          .attr("class", "axis-label")
+          .attr("x", width / 2)
+          .attr("y", height + 40)
+          .attr("text-anchor", "middle")
+          .text("Elapsed Time Since Charging Started (minutes)");
+
+        g.append("text")
+          .attr("class", "axis-label")
+          .attr("transform", "rotate(-90)")
+          .attr("x", -height / 2)
+          .attr("y", -44)
+          .attr("text-anchor", "middle")
+          .text("Active Power (W)");
+
+        // Line generator (shared X and Y scales!)
+        const powerLine = d3.line()
+          .x((d) => xScale(d.elapsedMin))
+          .y((d) => yScale(d.powerW));
+
+        g.append("path")
+          .datum(nov22.points)
+          .attr("class", "line-nov22")
+          .attr("d", powerLine);
+
+        g.append("path")
+          .datum(nov23.points)
+          .attr("class", "line-nov23")
+          .attr("d", powerLine);
+
+        // Rollover interactivity for both curves
+        const hoverGroup = g.append("g").style("display", "none");
+
+        const crosshair = hoverGroup.append("line")
+          .attr("class", "crosshair-line")
+          .attr("y1", 0)
+          .attr("y2", height);
+
+        const dotNov22 = hoverGroup.append("circle")
+          .attr("class", "focus-dot")
+          .attr("fill", "#ea580c")
+          .attr("r", 5);
+
+        const dotNov23 = hoverGroup.append("circle")
+          .attr("class", "focus-dot")
+          .attr("fill", "#2563eb")
+          .attr("r", 5);
+
+        const tooltip = d3.select("#tooltip-compare");
+        const chartWrap = document.querySelector("#wrap-compare");
+        const bisectMin = d3.bisector((d) => d.elapsedMin);
+
+        function nearestInRange(points, targetMin) {
+          if (!points.length) return null;
+          if (targetMin < points[0].elapsedMin || targetMin > points[points.length - 1].elapsedMin) {
+            return null;
+          }
+          return points[bisectMin.center(points, targetMin)];
+        }
+
+        g.append("rect")
+          .attr("width", width)
+          .attr("height", height)
+          .attr("fill", "none")
+          .attr("pointer-events", "all")
+          .style("cursor", "crosshair")
+          .on("mouseenter", () => {
+            hoverGroup.style("display", null);
+            tooltip.style("opacity", 1);
+          })
+          .on("mouseleave", () => {
+            hoverGroup.style("display", "none");
+            tooltip.style("opacity", 0);
+          })
+          .on("mousemove", (event) => {
+            const [mouseX] = d3.pointer(event);
+            const hoverMin = xScale.invert(mouseX);
+
+            const p22 = nearestInRange(nov22.points, hoverMin);
+            const p23 = nearestInRange(nov23.points, hoverMin);
+
+            crosshair.attr("x1", mouseX).attr("x2", mouseX);
+
+            if (p22) {
+              dotNov22.style("display", null)
+                .attr("cx", xScale(p22.elapsedMin))
+                .attr("cy", yScale(p22.powerW));
+            } else {
+              dotNov22.style("display", "none");
+            }
+
+            if (p23) {
+              dotNov23.style("display", null)
+                .attr("cx", xScale(p23.elapsedMin))
+                .attr("cy", yScale(p23.powerW));
+            } else {
+              dotNov23.style("display", "none");
+            }
+
+            const row22 = p22
+              ? `<strong>${p22.powerW.toFixed(2)} W</strong> <span class="tooltip-clock">(${formatHMS(p22.time)})</span>`
+              : "—";
+            const row23 = p23
+              ? `<strong>${p23.powerW.toFixed(2)} W</strong> <span class="tooltip-clock">(${formatHMS(p23.time)})</span>`
+              : "—";
+
+            tooltip.html(
+              `<div class="tooltip-time">t = ${formatMinSec(hoverMin)}</div>` +
+              `<div class="tooltip-row">` +
+                `<span class="tooltip-dot" style="background:#ea580c;"></span>` +
+                `Nov 22: ${row22}` +
+              `</div>` +
+              `<div class="tooltip-row">` +
+                `<span class="tooltip-dot" style="background:#3b82f6;"></span>` +
+                `Nov 23: ${row23}` +
+              `</div>`
+            );
+
+            const [wrapX, wrapY] = d3.pointer(event, chartWrap);
+            const tipWidth = tooltip.node().offsetWidth;
+            const flipLeft = wrapX + tipWidth + 20 > chartWrap.clientWidth;
+            const left = flipLeft ? wrapX - tipWidth - 14 : wrapX + 14;
+            const top = Math.max(8, wrapY - 24);
+
+            tooltip
+              .style("left", `${left}px`)
+              .style("top", `${top}px`);
+          });
+      })
+      .catch((err) => {
+        d3.select("#chart-compare")
+          .append("div")
+          .attr("class", "error")
+          .html(`<strong>Could not load CSV:</strong> ${err.message}`);
+      });
+  </script>
+</body>
+</html>

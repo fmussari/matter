@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 3 — Interactive Phone Charging Charts (D3.js)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 2rem;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .steps-nav {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .steps-nav a {
+      color: #475569;
+      background: #ffffff;
+      text-decoration: none;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .steps-nav a:hover {
+      background: #f1f5f9;
+    }
+
+    .steps-nav a.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.25rem;
+    }
+
+    p.subtitle {
+      margin: 0 0 1rem;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      position: relative;
+    }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .tooltip-time {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      color: #e2e8f0;
+    }
+
+    .tooltip-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tooltip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* SVG styles */
+    .axis text {
+      fill: #475569;
+      font-size: 12px;
+    }
+
+    .axis path,
+    .axis line {
+      stroke: #cbd5e1;
+    }
+
+    .axis-power text,
+    .label-power {
+      fill: #2563eb;
+    }
+
+    .axis-battery text,
+    .label-battery {
+      fill: #16a34a;
+    }
+
+    .grid line {
+      stroke: #e2e8f0;
+      stroke-dasharray: 3, 3;
+    }
+
+    .grid path {
+      stroke: none;
+    }
+
+    .axis-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .power-line {
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 2;
+    }
+
+    .battery-line {
+      fill: none;
+      stroke: #16a34a;
+      stroke-width: 2.5;
+    }
+
+    .milestone-line {
+      stroke: #16a34a;
+      stroke-opacity: 0.45;
+      stroke-width: 1.5;
+      stroke-dasharray: 4, 4;
+    }
+
+    .milestone-dot {
+      fill: #16a34a;
+    }
+
+    .milestone-label {
+      fill: #15803d;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .crosshair-line {
+      stroke: #64748b;
+      stroke-width: 1;
+      stroke-dasharray: 3, 3;
+    }
+
+    .focus-dot {
+      stroke: #ffffff;
+      stroke-width: 2;
+    }
+
+    .error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav class="steps-nav">
+      <a href="step1-power.html">Step 1: Power</a>
+      <a href="step2-power-and-battery.html">Step 2: + Battery</a>
+      <a href="step3-interactive.html" class="active">Step 3: All 3 Phones</a>
+      <a href="xiaomi-12-pro-compare.html">Xiaomi 12 Pro: Nov 22 vs 23</a>
+    </nav>
+
+    <!-- Chart 1: Tecno Spark 40C -->
+    <section class="card">
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Tecno Spark 40C</h1>
+      <p class="subtitle">
+        2026-11-23 · <code>20261123-techno-spark-readings.csv</code> &amp; <code>20261123-techno-spark-battery_history.csv</code>
+      </p>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="swatch" style="background: #2563eb;"></span>
+          Active Power (W) — left axis
+        </div>
+        <div class="legend-item">
+          <span class="swatch" style="background: #16a34a;"></span>
+          Battery Level (%) — right axis
+        </div>
+      </div>
+      <div id="wrap-tecno" class="chart-wrap">
+        <div id="chart-tecno"></div>
+        <div id="tooltip-tecno" class="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Chart 2: Poco X6 -->
+    <section class="card">
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Poco X6</h1>
+      <p class="subtitle">
+        2026-11-23 · <code>20261123-poco-x6-readings.csv</code> &amp; <code>20261123-poco-x6-battery_history.csv</code>
+      </p>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="swatch" style="background: #2563eb;"></span>
+          Active Power (W) — left axis
+        </div>
+        <div class="legend-item">
+          <span class="swatch" style="background: #16a34a;"></span>
+          Battery Level (%) — right axis
+        </div>
+      </div>
+      <div id="wrap-poco" class="chart-wrap">
+        <div id="chart-poco"></div>
+        <div id="tooltip-poco" class="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Chart 3: Xiaomi 12 Pro -->
+    <section class="card">
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Xiaomi 12 Pro</h1>
+      <p class="subtitle">
+        2026-11-23 · <code>20261123-xiaomi-12-pro-readings.csv</code> &amp; <code>20261123-xiaomi-12-pro-battery_history.csv</code>
+      </p>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="swatch" style="background: #2563eb;"></span>
+          Active Power (W) — left axis
+        </div>
+        <div class="legend-item">
+          <span class="swatch" style="background: #16a34a;"></span>
+          Battery Level (%) — right axis
+        </div>
+      </div>
+      <div id="wrap-xiaomi" class="chart-wrap">
+        <div id="chart-xiaomi"></div>
+        <div id="tooltip-xiaomi" class="tooltip"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script>
+    // =========================================================================
+    // REUSABLE CHART FUNCTION
+    // Wrapping our D3 chart into a function lets us render multiple phones
+    // cleanly without duplicating any of the D3 drawing code.
+    // =========================================================================
+    function renderChargingChart({ wrapSelector, chartSelector, tooltipSelector, powerCsvPath, batteryCsvPath }) {
+      // 1. Dimensions & margins
+      const outerWidth = 880;
+      const outerHeight = 400;
+      const margin = { top: 20, right: 65, bottom: 50, left: 60 };
+
+      const width = outerWidth - margin.left - margin.right;
+      const height = outerHeight - margin.top - margin.bottom;
+
+      // 2. Create SVG canvas
+      const svg = d3.select(chartSelector)
+        .append("svg")
+        .attr("viewBox", `0 0 ${outerWidth} ${outerHeight}`)
+        .style("width", "100%")
+        .style("height", "auto");
+
+      const g = svg.append("g")
+        .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+      // 3. Load both CSVs in parallel
+      Promise.all([
+        d3.csv(powerCsvPath, (row) => ({
+          time: new Date(`${row.date}T${row.ccs_time}-04:00`),
+          powerW: +row.activePowerW
+        })),
+        d3.csv(batteryCsvPath, (row) => ({
+          time: new Date(+row["Unix Time"]),
+          batteryPct: +row["Battery Level"],
+          charging: row["Charging"] === "true"
+        }))
+      ])
+        .then(([rawPower, rawBattery]) => {
+          // Deduplicate smart-plug rows by timestamp
+          const byTimestamp = new Map();
+          for (const d of rawPower) {
+            if (!Number.isNaN(d.time.getTime()) && !Number.isNaN(d.powerW)) {
+              byTimestamp.set(d.time.getTime(), d);
+            }
+          }
+          const powerData = Array.from(byTimestamp.values())
+            .sort((a, b) => a.time - b.time);
+
+          // Keep battery points within the smart-plug time window
+          const [minTime, maxTime] = d3.extent(powerData, (d) => d.time);
+          const batteryData = rawBattery
+            .filter((d) => d.time >= minTime && d.time <= maxTime && !Number.isNaN(d.batteryPct))
+            .sort((a, b) => a.time - b.time);
+
+          // 4. Scales
+          const xScale = d3.scaleTime()
+            .domain([minTime, maxTime])
+            .range([0, width]);
+
+          const yPowerScale = d3.scaleLinear()
+            .domain([0, d3.max(powerData, (d) => d.powerW)])
+            .nice()
+            .range([height, 0]);
+
+          const yBatteryScale = d3.scaleLinear()
+            .domain([0, 100])
+            .range([height, 0]);
+
+          // 5. Gridlines & axes
+          g.append("g")
+            .attr("class", "grid")
+            .call(
+              d3.axisLeft(yPowerScale)
+                .ticks(6)
+                .tickSize(-width)
+                .tickFormat("")
+            );
+
+          g.append("g")
+            .attr("class", "axis")
+            .attr("transform", `translate(0, ${height})`)
+            .call(d3.axisBottom(xScale).ticks(8).tickFormat(d3.timeFormat("%H:%M")));
+
+          g.append("g")
+            .attr("class", "axis axis-power")
+            .call(d3.axisLeft(yPowerScale).ticks(6));
+
+          g.append("g")
+            .attr("class", "axis axis-battery")
+            .attr("transform", `translate(${width}, 0)`)
+            .call(
+              d3.axisRight(yBatteryScale)
+                .ticks(5)
+                .tickFormat((d) => `${d}%`)
+            );
+
+          g.append("text")
+            .attr("class", "axis-label")
+            .attr("fill", "#334155")
+            .attr("x", width / 2)
+            .attr("y", height + 40)
+            .attr("text-anchor", "middle")
+            .text("Time (HH:MM)");
+
+          g.append("text")
+            .attr("class", "axis-label label-power")
+            .attr("transform", "rotate(-90)")
+            .attr("x", -height / 2)
+            .attr("y", -44)
+            .attr("text-anchor", "middle")
+            .text("Active Power (W)");
+
+          g.append("text")
+            .attr("class", "axis-label label-battery")
+            .attr("transform", "rotate(90)")
+            .attr("x", height / 2)
+            .attr("y", -(width + 50))
+            .attr("text-anchor", "middle")
+            .text("Battery Level (%)");
+
+          // 6. Line generators & paths
+          const powerLine = d3.line()
+            .x((d) => xScale(d.time))
+            .y((d) => yPowerScale(d.powerW));
+
+          const batteryLine = d3.line()
+            .x((d) => xScale(d.time))
+            .y((d) => yBatteryScale(d.batteryPct));
+
+          g.append("path")
+            .datum(powerData)
+            .attr("class", "power-line")
+            .attr("d", powerLine);
+
+          g.append("path")
+            .datum(batteryData)
+            .attr("class", "battery-line")
+            .attr("d", batteryLine);
+
+          // 7. Milestone annotations (Start & 100%)
+          const formatHM = d3.timeFormat("%H:%M");
+          const formatHMS = d3.timeFormat("%H:%M:%S");
+
+          function addMilestone(point, label, { labelOffsetX, labelY, anchor }) {
+            if (!point) return;
+            const x = xScale(point.time);
+
+            g.append("line")
+              .attr("class", "milestone-line")
+              .attr("x1", x)
+              .attr("x2", x)
+              .attr("y1", 0)
+              .attr("y2", height);
+
+            g.append("circle")
+              .attr("class", "milestone-dot")
+              .attr("cx", x)
+              .attr("cy", yBatteryScale(point.batteryPct))
+              .attr("r", 3.5);
+
+            g.append("text")
+              .attr("class", "milestone-label")
+              .attr("x", x + labelOffsetX)
+              .attr("y", labelY)
+              .attr("text-anchor", anchor)
+              .text(label);
+          }
+
+          const firstCharging = batteryData.find((d) => d.charging);
+          if (firstCharging) {
+            addMilestone(
+              firstCharging,
+              `Start: ${firstCharging.batteryPct}% at ${formatHM(firstCharging.time)}`,
+              {
+                labelOffsetX: 8,
+                labelY: yBatteryScale(firstCharging.batteryPct) + 18,
+                anchor: "start"
+              }
+            );
+          }
+
+          const firstFull = batteryData.find((d) => d.batteryPct >= 100);
+          if (firstFull) {
+            addMilestone(
+              firstFull,
+              `100% at ${formatHM(firstFull.time)}`,
+              {
+                labelOffsetX: -8,
+                labelY: 42,
+                anchor: "end"
+              }
+            );
+          }
+
+          // 8. Rollover interactivity
+          const hoverGroup = g.append("g").style("display", "none");
+
+          const crosshair = hoverGroup.append("line")
+            .attr("class", "crosshair-line")
+            .attr("y1", 0)
+            .attr("y2", height);
+
+          const powerDot = hoverGroup.append("circle")
+            .attr("class", "focus-dot")
+            .attr("fill", "#2563eb")
+            .attr("r", 5);
+
+          const batteryDot = hoverGroup.append("circle")
+            .attr("class", "focus-dot")
+            .attr("fill", "#16a34a")
+            .attr("r", 5);
+
+          const tooltip = d3.select(tooltipSelector);
+          const chartWrap = document.querySelector(wrapSelector);
+          const bisectTime = d3.bisector((d) => d.time);
+
+          function getBatteryAt(time) {
+            if (!batteryData.length) return null;
+            if (time < batteryData[0].time || time > batteryData[batteryData.length - 1].time) {
+              return null;
+            }
+            const idx = bisectTime.right(batteryData, time);
+            if (idx === 0) return batteryData[0].batteryPct;
+            if (idx >= batteryData.length) return batteryData[batteryData.length - 1].batteryPct;
+
+            const prev = batteryData[idx - 1];
+            const next = batteryData[idx];
+            const ratio = (time - prev.time) / (next.time - prev.time);
+            return prev.batteryPct + ratio * (next.batteryPct - prev.batteryPct);
+          }
+
+          g.append("rect")
+            .attr("width", width)
+            .attr("height", height)
+            .attr("fill", "none")
+            .attr("pointer-events", "all")
+            .style("cursor", "crosshair")
+            .on("mouseenter", () => {
+              hoverGroup.style("display", null);
+              tooltip.style("opacity", 1);
+            })
+            .on("mouseleave", () => {
+              hoverGroup.style("display", "none");
+              tooltip.style("opacity", 0);
+            })
+            .on("mousemove", (event) => {
+              const [mouseX] = d3.pointer(event);
+              const hoverDate = xScale.invert(mouseX);
+              const i = bisectTime.center(powerData, hoverDate);
+              const p = powerData[i];
+
+              const x = xScale(p.time);
+              const yPower = yPowerScale(p.powerW);
+              const batteryPct = getBatteryAt(p.time);
+
+              crosshair.attr("x1", x).attr("x2", x);
+              powerDot.attr("cx", x).attr("cy", yPower);
+
+              if (batteryPct !== null) {
+                batteryDot
+                  .style("display", null)
+                  .attr("cx", x)
+                  .attr("cy", yBatteryScale(batteryPct));
+              } else {
+                batteryDot.style("display", "none");
+              }
+
+              const batteryText = batteryPct !== null ? `${Math.round(batteryPct)}%` : "—";
+              tooltip.html(
+                `<div class="tooltip-time">${formatHMS(p.time)}</div>` +
+                `<div class="tooltip-row">` +
+                  `<span class="tooltip-dot" style="background:#3b82f6;"></span>` +
+                  `Power: <strong>${p.powerW.toFixed(2)} W</strong>` +
+                `</div>` +
+                `<div class="tooltip-row">` +
+                  `<span class="tooltip-dot" style="background:#22c55e;"></span>` +
+                  `Battery: <strong>${batteryText}</strong>` +
+                `</div>`
+              );
+
+              const [wrapX, wrapY] = d3.pointer(event, chartWrap);
+              const tipWidth = tooltip.node().offsetWidth;
+              const flipLeft = wrapX + tipWidth + 20 > chartWrap.clientWidth;
+              const left = flipLeft ? wrapX - tipWidth - 14 : wrapX + 14;
+              const top = Math.max(8, wrapY - 24);
+
+              tooltip
+                .style("left", `${left}px`)
+                .style("top", `${top}px`);
+            });
+        })
+        .catch((err) => {
+          d3.select(chartSelector)
+            .append("div")
+            .attr("class", "error")
+            .html(`<strong>Could not load CSV:</strong> ${err.message}`);
+        });
+    }
+
+    // Render both phones using the same reusable chart function
+    renderChargingChart({
+      wrapSelector: "#wrap-tecno",
+      chartSelector: "#chart-tecno",
+      tooltipSelector: "#tooltip-tecno",
+      powerCsvPath: "../data/20261123-techno-spark-readings.csv",
+      batteryCsvPath: "../data/20261123-techno-spark-battery_history.csv"
+    });
+
+    renderChargingChart({
+      wrapSelector: "#wrap-poco",
+      chartSelector: "#chart-poco",
+      tooltipSelector: "#tooltip-poco",
+      powerCsvPath: "../data/20261123-poco-x6-readings.csv",
+      batteryCsvPath: "../data/20261123-poco-x6-battery_history.csv"
+    });
+
+    renderChargingChart({
+      wrapSelector: "#wrap-xiaomi",
+      chartSelector: "#chart-xiaomi",
+      tooltipSelector: "#tooltip-xiaomi",
+      powerCsvPath: "../data/20261123-xiaomi-12-pro-readings.csv",
+      batteryCsvPath: "../data/20261123-xiaomi-12-pro-battery_history.csv"
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 2 — Power &amp; Battery % Over Time (D3.js)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 2rem;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .card {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.25rem;
+    }
+
+    p.subtitle {
+      margin: 0 0 1rem;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    /* Simple legend above the chart */
+    .legend {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* SVG styles */
+    .axis text {
+      fill: #475569;
+      font-size: 12px;
+    }
+
+    .axis path,
+    .axis line {
+      stroke: #cbd5e1;
+    }
+
+    /* Color-code each Y-axis to match its line */
+    .axis-power text,
+    .label-power {
+      fill: #2563eb;
+    }
+
+    .axis-battery text,
+    .label-battery {
+      fill: #16a34a;
+    }
+
+    .grid line {
+      stroke: #e2e8f0;
+      stroke-dasharray: 3, 3;
+    }
+
+    .grid path {
+      stroke: none;
+    }
+
+    .axis-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .power-line {
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 2;
+    }
+
+    .battery-line {
+      fill: none;
+      stroke: #16a34a;
+      stroke-width: 2.5;
+    }
+
+    /* Reference line & label for reaching 100% */
+    .full-charge-line {
+      stroke: #16a34a;
+      stroke-opacity: 0.45;
+      stroke-width: 1.5;
+      stroke-dasharray: 4, 4;
+    }
+
+    .full-charge-dot {
+      fill: #16a34a;
+    }
+
+    .full-charge-label {
+      fill: #15803d;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Phone Charging: Power (W) vs. Battery Level (%)</h1>
+    <p class="subtitle">
+      Overlaying <code>readings.csv</code> and <code>battery_history.csv</code> on a shared time axis — 2026-11-23
+    </p>
+
+    <div class="legend">
+      <div class="legend-item">
+        <span class="swatch" style="background: #2563eb;"></span>
+        Active Power (W) — left axis
+      </div>
+      <div class="legend-item">
+        <span class="swatch" style="background: #16a34a;"></span>
+        Battery Level (%) — right axis
+      </div>
+    </div>
+
+    <div id="chart"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script>
+    // =========================================================================
+    // 1. DIMENSIONS & MARGINS
+    //    Notice `margin.right` is wider now (65px) to make room for the right Y-axis.
+    // =========================================================================
+    const outerWidth = 880;
+    const outerHeight = 420;
+    const margin = { top: 20, right: 65, bottom: 50, left: 60 };
+
+    const width = outerWidth - margin.left - margin.right;
+    const height = outerHeight - margin.top - margin.bottom;
+
+    // =========================================================================
+    // 2. CREATE THE SVG CANVAS
+    // =========================================================================
+    const svg = d3.select("#chart")
+      .append("svg")
+      .attr("viewBox", `0 0 ${outerWidth} ${outerHeight}`)
+      .style("width", "100%")
+      .style("height", "auto");
+
+    const g = svg.append("g")
+      .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+    // =========================================================================
+    // 3. LOAD BOTH CSVs IN PARALLEL  <-- NEW IN STEP 2
+    //    Promise.all() waits until both d3.csv() calls finish, then passes
+    //    both arrays to .then(([rawPower, rawBattery]) => ...).
+    // =========================================================================
+    const powerCsvPath = "../data/20261123-techno-spark-readings.csv";
+    const batteryCsvPath = "../data/20261123-techno-spark-battery_history.csv";
+
+    Promise.all([
+      d3.csv(powerCsvPath, (row) => ({
+        // Explicit -04:00 matches ccs_time so both files align in any timezone
+        time: new Date(`${row.date}T${row.ccs_time}-04:00`),
+        powerW: +row.activePowerW
+      })),
+      d3.csv(batteryCsvPath, (row) => ({
+        // Unix Time is in milliseconds since epoch -> pass directly to Date()
+        time: new Date(+row["Unix Time"]),
+        batteryPct: +row["Battery Level"],
+        charging: row["Charging"] === "true"
+      }))
+    ])
+      .then(([rawPower, rawBattery]) => {
+        // Deduplicate smart-plug rows by timestamp (same as Step 1)
+        const byTimestamp = new Map();
+        for (const d of rawPower) {
+          if (!Number.isNaN(d.time.getTime()) && !Number.isNaN(d.powerW)) {
+            byTimestamp.set(d.time.getTime(), d);
+          }
+        }
+        const powerData = Array.from(byTimestamp.values())
+          .sort((a, b) => a.time - b.time);
+
+        // Keep only the battery rows that fall inside the smart-plug time window
+        const [minTime, maxTime] = d3.extent(powerData, (d) => d.time);
+        const batteryData = rawBattery
+          .filter((d) => d.time >= minTime && d.time <= maxTime && !Number.isNaN(d.batteryPct))
+          .sort((a, b) => a.time - b.time);
+
+        // =====================================================================
+        // 4. SCALES
+        //    One shared X-scale (time), and TWO independent Y-scales:
+        //      - yPowerScale   -> left axis  (0 to max Watts)
+        //      - yBatteryScale -> right axis (0% to 100%)   <-- NEW IN STEP 2
+        // =====================================================================
+        const xScale = d3.scaleTime()
+          .domain([minTime, maxTime])
+          .range([0, width]);
+
+        const yPowerScale = d3.scaleLinear()
+          .domain([0, d3.max(powerData, (d) => d.powerW)])
+          .nice()
+          .range([height, 0]);
+
+        const yBatteryScale = d3.scaleLinear()
+          .domain([0, 100])
+          .range([height, 0]);
+
+        // =====================================================================
+        // 5. GRIDLINES & AXES
+        // =====================================================================
+
+        // Subtle horizontal gridlines (aligned to the left Power axis)
+        g.append("g")
+          .attr("class", "grid")
+          .call(
+            d3.axisLeft(yPowerScale)
+              .ticks(6)
+              .tickSize(-width)
+              .tickFormat("")
+          );
+
+        // Bottom X-axis (shared Time)
+        g.append("g")
+          .attr("class", "axis")
+          .attr("transform", `translate(0, ${height})`)
+          .call(d3.axisBottom(xScale).ticks(8).tickFormat(d3.timeFormat("%H:%M")));
+
+        // Left Y-axis (Power in Watts)
+        g.append("g")
+          .attr("class", "axis axis-power")
+          .call(d3.axisLeft(yPowerScale).ticks(6));
+
+        // Right Y-axis (Battery %)  <-- NEW IN STEP 2
+        // Positioned on the right edge via translate(width, 0)
+        g.append("g")
+          .attr("class", "axis axis-battery")
+          .attr("transform", `translate(${width}, 0)`)
+          .call(
+            d3.axisRight(yBatteryScale)
+              .ticks(5)
+              .tickFormat((d) => `${d}%`)
+          );
+
+        // Axis labels
+        g.append("text")
+          .attr("class", "axis-label")
+          .attr("fill", "#334155")
+          .attr("x", width / 2)
+          .attr("y", height + 40)
+          .attr("text-anchor", "middle")
+          .text("Time (HH:MM)");
+
+        g.append("text")
+          .attr("class", "axis-label label-power")
+          .attr("transform", "rotate(-90)")
+          .attr("x", -height / 2)
+          .attr("y", -44)
+          .attr("text-anchor", "middle")
+          .text("Active Power (W)");
+
+        g.append("text")
+          .attr("class", "axis-label label-battery")
+          .attr("transform", "rotate(90)")
+          .attr("x", height / 2)
+          .attr("y", -(width + 50))
+          .attr("text-anchor", "middle")
+          .text("Battery Level (%)");
+
+        // =====================================================================
+        // 6. LINE GENERATORS & DRAW BOTH PATHS
+        //    Each line uses the shared `xScale` and its own Y-scale.
+        // =====================================================================
+        const powerLine = d3.line()
+          .x((d) => xScale(d.time))
+          .y((d) => yPowerScale(d.powerW));
+
+        const batteryLine = d3.line()
+          .x((d) => xScale(d.time))
+          .y((d) => yBatteryScale(d.batteryPct));
+
+        g.append("path")
+          .datum(powerData)
+          .attr("class", "power-line")
+          .attr("d", powerLine);
+
+        g.append("path")
+          .datum(batteryData)
+          .attr("class", "battery-line")
+          .attr("d", batteryLine);
+
+        // =====================================================================
+        // 7. ANNOTATIONS: VERTICAL LINES FOR CHARGING START & REACHING 100%
+        //    A small helper avoids repeating the same <line>/<circle>/<text> code.
+        // =====================================================================
+        const formatTime = d3.timeFormat("%H:%M");
+
+        function addMilestone(point, label, { labelOffsetX, labelY, anchor }) {
+          if (!point) return;
+          const x = xScale(point.time);
+
+          g.append("line")
+            .attr("class", "full-charge-line")
+            .attr("x1", x)
+            .attr("x2", x)
+            .attr("y1", 0)
+            .attr("y2", height);
+
+          g.append("circle")
+            .attr("class", "full-charge-dot")
+            .attr("cx", x)
+            .attr("cy", yBatteryScale(point.batteryPct))
+            .attr("r", 3.5);
+
+          g.append("text")
+            .attr("class", "full-charge-label")
+            .attr("x", x + labelOffsetX)
+            .attr("y", labelY)
+            .attr("text-anchor", anchor)
+            .text(label);
+        }
+
+        const firstCharging = batteryData.find((d) => d.charging);
+        if (firstCharging) {
+          addMilestone(
+            firstCharging,
+            `Start: ${firstCharging.batteryPct}% at ${formatTime(firstCharging.time)}`,
+            {
+              labelOffsetX: 8,
+              labelY: yBatteryScale(firstCharging.batteryPct) + 18,
+              anchor: "start"
+            }
+          );
+        }
+
+        const firstFull = batteryData.find((d) => d.batteryPct >= 100);
+        if (firstFull) {
+          addMilestone(
+            firstFull,
+            `100% at ${formatTime(firstFull.time)}`,
+            {
+              labelOffsetX: -8,
+              labelY: 42,
+              anchor: "end"
+            }
+          );
+        }
+      })
+      .catch((err) => {
+        d3.select("#chart")
+          .append("div")
+          .attr("class", "error")
+          .html(`<strong>Could not load CSV:</strong> ${err.message}`);
+      });
+  </script>
+</body>
+</html>

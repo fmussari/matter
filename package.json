@@ -1,0 +1,26 @@
+{
+  "name": "matter-plug-controller",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pair": "tsx src/cli.ts pair",
+    "discover": "tsx src/cli.ts discover",
+    "monitor": "tsx src/cli.ts monitor",
+    "inspect": "tsx src/cli.ts inspect",
+    "on": "tsx src/cli.ts on",
+    "off": "tsx src/cli.ts off",
+    "toggle": "tsx src/cli.ts toggle",
+    "list": "tsx src/cli.ts list",
+    "unpair": "tsx src/cli.ts unpair",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@matter/main": "^0.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  }
+}

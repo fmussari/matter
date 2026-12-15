@@ -59,16 +59,73 @@
     }
 
     p.subtitle {
-      margin: 0 0 1rem;
+      margin: 0 0 0.85rem;
+      color: #94a3b8;
+      font-size: 0.75rem;
+    }
+
+    p.subtitle code {
+      font-size: 0.71rem;
       color: #64748b;
+    }
+
+    /* Compact KPI strip (crisp, smaller than compare page cards) */
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #2563eb;
+      border-radius: 6px;
+      padding: 0.38rem 0.72rem;
+      line-height: 1.3;
+    }
+
+    .kpi-label {
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+
+    .kpi-value {
       font-size: 0.9rem;
+      font-weight: 600;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-card.kpi-tapo {
+      border-left-color: #d97706;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: #64748b;
+      margin-left: 0.25rem;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
     }
 
     .legend {
       display: flex;
-      gap: 1.5rem;
-      margin-bottom: 0.75rem;
-      font-size: 0.9rem;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.86rem;
       color: #334155;
     }
 
@@ -83,6 +140,48 @@
       height: 3px;
       border-radius: 2px;
       display: inline-block;
+    }
+
+    .swatch-dashed {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed #d97706;
+      display: inline-block;
+    }
+
+    .tapo-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: #475569;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 0.25rem 0.6rem;
+    }
+
+    .tapo-controls label {
+      font-weight: 600;
+      color: #b45309;
+    }
+
+    .tapo-controls input {
+      width: 3.4rem;
+      padding: 0.12rem 0.3rem;
+      font-size: 0.78rem;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      border-radius: 4px;
+      text-align: right;
+    }
+
+    .tapo-controls input:focus {
+      outline: 2px solid #f59e0b;
+      outline-offset: 1px;
     }
 
     .chart-wrap {
@@ -187,6 +286,38 @@
       font-weight: 500;
     }
 
+    /* Tapo auto-off threshold visuals */
+    .tapo-threshold-line {
+      stroke: #d97706;
+      stroke-opacity: 0.75;
+      stroke-width: 1.5;
+      stroke-dasharray: 5, 4;
+    }
+
+    .tapo-wait-band {
+      fill: #f59e0b;
+      fill-opacity: 0.14;
+    }
+
+    .tapo-trigger-line {
+      stroke: #d97706;
+      stroke-opacity: 0.75;
+      stroke-width: 1.5;
+      stroke-dasharray: 2, 2;
+    }
+
+    .tapo-trigger-dot {
+      fill: #d97706;
+      stroke: #ffffff;
+      stroke-width: 1.5;
+    }
+
+    .tapo-label {
+      fill: #b45309;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
     .crosshair-line {
       stroke: #64748b;
       stroke-width: 1;
@@ -213,24 +344,39 @@
     <nav class="steps-nav">
       <a href="step1-power.html">Step 1: Power</a>
       <a href="step2-power-and-battery.html">Step 2: + Battery</a>
-      <a href="step3-interactive.html" class="active">Step 3: All 3 Phones</a>
-      <a href="xiaomi-12-pro-compare.html">Xiaomi 12 Pro: Nov 22 vs 23</a>
+      <a href="step3-interactive.html" class="active">Step 3: All Charts</a>
+      <a href="xiaomi-12-pro-compare.html">Xiaomi 12 Pro Compare</a>
     </nav>
 
-    <!-- Chart 1: Tecno Spark 40C -->
+    <!-- Chart 1: Tecno Spark 40C (Nov 23) -->
     <section class="card">
-      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Tecno Spark 40C</h1>
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Tecno Spark 40C (Nov 23)</h1>
       <p class="subtitle">
         2026-11-23 · <code>20261123-techno-spark-readings.csv</code> &amp; <code>20261123-techno-spark-battery_history.csv</code>
       </p>
-      <div class="legend">
-        <div class="legend-item">
-          <span class="swatch" style="background: #2563eb;"></span>
-          Active Power (W) — left axis
+      <div id="kpi-tecno" class="kpi-row"></div>
+      <div class="chart-toolbar">
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch" style="background: #2563eb;"></span>
+            Active Power (W)
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background: #16a34a;"></span>
+            Battery (%)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-dashed"></span>
+            Tapo Threshold
+          </div>
         </div>
-        <div class="legend-item">
-          <span class="swatch" style="background: #16a34a;"></span>
-          Battery Level (%) — right axis
+        <div id="tapo-tecno" class="tapo-controls">
+          <label>Tapo:</label>
+          <span>&lt;</span>
+          <input type="number" class="tapo-watts" step="0.5" min="0.5" max="50" />
+          <span>W for</span>
+          <input type="number" class="tapo-mins" step="1" min="1" max="15" value="1" />
+          <span>min</span>
         </div>
       </div>
       <div id="wrap-tecno" class="chart-wrap">
@@ -239,20 +385,72 @@
       </div>
     </section>
 
-    <!-- Chart 2: Poco X6 -->
+    <!-- Chart 2: Tecno Spark 40C (Nov 26) -->
     <section class="card">
-      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Poco X6</h1>
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Tecno Spark 40C (Nov 26)</h1>
+      <p class="subtitle">
+        2026-11-26 · <code>20261126-techno-spark-readings.csv</code> &amp; <code>20261126-techno-spark-battery_history.csv</code> · trimmed to +5 min after 100%
+      </p>
+      <div id="kpi-tecno-nov26" class="kpi-row"></div>
+      <div class="chart-toolbar">
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch" style="background: #2563eb;"></span>
+            Active Power (W)
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background: #16a34a;"></span>
+            Battery (%)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-dashed"></span>
+            Tapo Threshold
+          </div>
+        </div>
+        <div id="tapo-tecno-nov26" class="tapo-controls">
+          <label>Tapo:</label>
+          <span>&lt;</span>
+          <input type="number" class="tapo-watts" step="0.5" min="0.5" max="50" />
+          <span>W for</span>
+          <input type="number" class="tapo-mins" step="1" min="1" max="15" value="1" />
+          <span>min</span>
+        </div>
+      </div>
+      <div id="wrap-tecno-nov26" class="chart-wrap">
+        <div id="chart-tecno-nov26"></div>
+        <div id="tooltip-tecno-nov26" class="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Chart 2: Poco X6 (Nov 23) -->
+    <section class="card">
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Poco X6 (Nov 23)</h1>
       <p class="subtitle">
         2026-11-23 · <code>20261123-poco-x6-readings.csv</code> &amp; <code>20261123-poco-x6-battery_history.csv</code>
       </p>
-      <div class="legend">
-        <div class="legend-item">
-          <span class="swatch" style="background: #2563eb;"></span>
-          Active Power (W) — left axis
+      <div id="kpi-poco" class="kpi-row"></div>
+      <div class="chart-toolbar">
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch" style="background: #2563eb;"></span>
+            Active Power (W)
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background: #16a34a;"></span>
+            Battery (%)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-dashed"></span>
+            Tapo Threshold
+          </div>
         </div>
-        <div class="legend-item">
-          <span class="swatch" style="background: #16a34a;"></span>
-          Battery Level (%) — right axis
+        <div id="tapo-poco" class="tapo-controls">
+          <label>Tapo:</label>
+          <span>&lt;</span>
+          <input type="number" class="tapo-watts" step="0.5" min="0.5" max="50" />
+          <span>W for</span>
+          <input type="number" class="tapo-mins" step="1" min="1" max="15" value="1" />
+          <span>min</span>
         </div>
       </div>
       <div id="wrap-poco" class="chart-wrap">
@@ -261,25 +459,151 @@
       </div>
     </section>
 
-    <!-- Chart 3: Xiaomi 12 Pro -->
+    <!-- Chart 3: Poco X6 (Nov 25) -->
     <section class="card">
-      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Xiaomi 12 Pro</h1>
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Poco X6 (Nov 25)</h1>
+      <p class="subtitle">
+        2026-11-25 · <code>20261125-poco-x6-readings.csv</code> &amp; <code>20261125-poco-x6-battery_history.csv</code>
+      </p>
+      <div id="kpi-poco-nov25" class="kpi-row"></div>
+      <div class="chart-toolbar">
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch" style="background: #2563eb;"></span>
+            Active Power (W)
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background: #16a34a;"></span>
+            Battery (%)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-dashed"></span>
+            Tapo Threshold
+          </div>
+        </div>
+        <div id="tapo-poco-nov25" class="tapo-controls">
+          <label>Tapo:</label>
+          <span>&lt;</span>
+          <input type="number" class="tapo-watts" step="0.5" min="0.5" max="50" />
+          <span>W for</span>
+          <input type="number" class="tapo-mins" step="1" min="1" max="15" value="1" />
+          <span>min</span>
+        </div>
+      </div>
+      <div id="wrap-poco-nov25" class="chart-wrap">
+        <div id="chart-poco-nov25"></div>
+        <div id="tooltip-poco-nov25" class="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Chart 5: Poco X6 (Nov 27) -->
+    <section class="card">
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Poco X6 (Nov 27)</h1>
+      <p class="subtitle">
+        2026-11-27 · <code>20261127-poco-x6-readings.csv</code> &amp; <code>20261127-poco-x6-battery_history.csv</code> · trimmed to +5 min after 100%
+      </p>
+      <div id="kpi-poco-nov27" class="kpi-row"></div>
+      <div class="chart-toolbar">
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch" style="background: #2563eb;"></span>
+            Active Power (W)
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background: #16a34a;"></span>
+            Battery (%)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-dashed"></span>
+            Tapo Threshold
+          </div>
+        </div>
+        <div id="tapo-poco-nov27" class="tapo-controls">
+          <label>Tapo:</label>
+          <span>&lt;</span>
+          <input type="number" class="tapo-watts" step="0.5" min="0.5" max="50" />
+          <span>W for</span>
+          <input type="number" class="tapo-mins" step="1" min="1" max="15" value="1" />
+          <span>min</span>
+        </div>
+      </div>
+      <div id="wrap-poco-nov27" class="chart-wrap">
+        <div id="chart-poco-nov27"></div>
+        <div id="tooltip-poco-nov27" class="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Chart 3: Xiaomi 12 Pro (Nov 23) -->
+    <section class="card">
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Xiaomi 12 Pro (Nov 23)</h1>
       <p class="subtitle">
         2026-11-23 · <code>20261123-xiaomi-12-pro-readings.csv</code> &amp; <code>20261123-xiaomi-12-pro-battery_history.csv</code>
       </p>
-      <div class="legend">
-        <div class="legend-item">
-          <span class="swatch" style="background: #2563eb;"></span>
-          Active Power (W) — left axis
+      <div id="kpi-xiaomi" class="kpi-row"></div>
+      <div class="chart-toolbar">
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch" style="background: #2563eb;"></span>
+            Active Power (W)
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background: #16a34a;"></span>
+            Battery (%)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-dashed"></span>
+            Tapo Threshold
+          </div>
         </div>
-        <div class="legend-item">
-          <span class="swatch" style="background: #16a34a;"></span>
-          Battery Level (%) — right axis
+        <div id="tapo-xiaomi" class="tapo-controls">
+          <label>Tapo:</label>
+          <span>&lt;</span>
+          <input type="number" class="tapo-watts" step="0.5" min="0.5" max="50" />
+          <span>W for</span>
+          <input type="number" class="tapo-mins" step="1" min="1" max="15" value="1" />
+          <span>min</span>
         </div>
       </div>
       <div id="wrap-xiaomi" class="chart-wrap">
         <div id="chart-xiaomi"></div>
         <div id="tooltip-xiaomi" class="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Chart 4: Xiaomi 12 Pro (Nov 25) -->
+    <section class="card">
+      <h1>Phone Charging: Power (W) vs. Battery Level (%) — Xiaomi 12 Pro (Nov 25)</h1>
+      <p class="subtitle">
+        2026-11-25 · <code>20261125-xiaomi-12-pro-readings.csv</code> &amp; <code>20261125-xiaomi-12-pro-battery_history.csv</code>
+      </p>
+      <div id="kpi-xiaomi-nov25" class="kpi-row"></div>
+      <div class="chart-toolbar">
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch" style="background: #2563eb;"></span>
+            Active Power (W)
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background: #16a34a;"></span>
+            Battery (%)
+          </div>
+          <div class="legend-item">
+            <span class="swatch-dashed"></span>
+            Tapo Threshold
+          </div>
+        </div>
+        <div id="tapo-xiaomi-nov25" class="tapo-controls">
+          <label>Tapo:</label>
+          <span>&lt;</span>
+          <input type="number" class="tapo-watts" step="0.5" min="0.5" max="50" />
+          <span>W for</span>
+          <input type="number" class="tapo-mins" step="1" min="1" max="15" value="1" />
+          <span>min</span>
+        </div>
+      </div>
+      <div id="wrap-xiaomi-nov25" class="chart-wrap">
+        <div id="chart-xiaomi-nov25"></div>
+        <div id="tooltip-xiaomi-nov25" class="tooltip"></div>
       </div>
     </section>
   </div>
@@ -291,7 +615,7 @@
     // Wrapping our D3 chart into a function lets us render multiple phones
     // cleanly without duplicating any of the D3 drawing code.
     // =========================================================================
-    function renderChargingChart({ wrapSelector, chartSelector, tooltipSelector, powerCsvPath, batteryCsvPath }) {
+    function renderChargingChart({ kpiSelector, tapoSelector, wrapSelector, chartSelector, tooltipSelector, powerCsvPath, batteryCsvPath, maxMinutesAfterFull = null }) {
       // 1. Dimensions & margins
       const outerWidth = 880;
       const outerHeight = 400;
@@ -314,7 +638,8 @@
       Promise.all([
         d3.csv(powerCsvPath, (row) => ({
           time: new Date(`${row.date}T${row.ccs_time}-04:00`),
-          powerW: +row.activePowerW
+          powerW: +row.activePowerW,
+          onOff: row.onOff === "true"
         })),
         d3.csv(batteryCsvPath, (row) => ({
           time: new Date(+row["Unix Time"]),
@@ -330,14 +655,98 @@
               byTimestamp.set(d.time.getTime(), d);
             }
           }
-          const powerData = Array.from(byTimestamp.values())
+          let powerData = Array.from(byTimestamp.values())
             .sort((a, b) => a.time - b.time);
 
           // Keep battery points within the smart-plug time window
-          const [minTime, maxTime] = d3.extent(powerData, (d) => d.time);
-          const batteryData = rawBattery
+          let [minTime, maxTime] = d3.extent(powerData, (d) => d.time);
+          let batteryData = rawBattery
             .filter((d) => d.time >= minTime && d.time <= maxTime && !Number.isNaN(d.batteryPct))
             .sort((a, b) => a.time - b.time);
+
+          // Optional tail trim: keep at most `maxMinutesAfterFull` minutes after reaching 100%
+          if (maxMinutesAfterFull !== null) {
+            const fullPoint = batteryData.find((d) => d.batteryPct >= 100);
+            if (fullPoint) {
+              const cutoff = new Date(fullPoint.time.getTime() + maxMinutesAfterFull * 60000);
+              if (maxTime > cutoff) {
+                powerData = powerData.filter((d) => d.time <= cutoff);
+                batteryData = batteryData.filter((d) => d.time <= cutoff);
+                [minTime, maxTime] = d3.extent(powerData, (d) => d.time);
+                // Keep the 100% battery line flat out to the trimmed right edge
+                if (batteryData.length && batteryData[batteryData.length - 1].time < maxTime) {
+                  batteryData.push({
+                    time: maxTime,
+                    batteryPct: batteryData[batteryData.length - 1].batteryPct,
+                    charging: true
+                  });
+                }
+              }
+            }
+          }
+
+          // 3b. Render compact KPI cards (Window, Peak, Integrated Energy)
+          const formatHMS = d3.timeFormat("%H:%M:%S");
+          const firstActive = powerData.find((d) => d.powerW > 0);
+          let lastActive = null;
+          for (let i = powerData.length - 1; i >= 0; i--) {
+            if (powerData[i].powerW > 0) {
+              lastActive = powerData[i];
+              break;
+            }
+          }
+
+          let energyWh = 0;
+          for (let i = 1; i < powerData.length; i++) {
+            const dtHours = (powerData[i].time - powerData[i - 1].time) / 3600000;
+            energyWh += 0.5 * (powerData[i - 1].powerW + powerData[i].powerW) * dtHours;
+          }
+
+          const peakW = d3.max(powerData, (d) => d.powerW);
+          const durationMin = firstActive && lastActive
+            ? (lastActive.time - firstActive.time) / 60000
+            : 0;
+
+          const baseKpis = (firstActive && lastActive)
+            ? [
+                {
+                  label: "Window",
+                  value: `${formatHMS(firstActive.time)} – ${formatHMS(lastActive.time)}`,
+                  sub: `(${durationMin.toFixed(1)} min)`,
+                  cls: ""
+                },
+                {
+                  label: "Peak",
+                  value: `${peakW.toFixed(1)} W`,
+                  sub: "",
+                  cls: ""
+                },
+                {
+                  label: "Integrated Energy",
+                  value: `${energyWh.toFixed(1)} Wh`,
+                  sub: "",
+                  cls: ""
+                }
+              ]
+            : [];
+
+          function renderKpis(tapoKpi) {
+            if (!kpiSelector || !baseKpis.length) return;
+            const list = tapoKpi ? [...baseKpis, tapoKpi] : baseKpis;
+            d3.select(kpiSelector)
+              .selectAll(".kpi-card")
+              .data(list)
+              .join("div")
+              .attr("class", (d) => `kpi-card ${d.cls}`.trim())
+              .html((d) =>
+                `<div class="kpi-label">${d.label}</div>` +
+                `<div class="kpi-value">${d.value}` +
+                  (d.sub ? `<span class="kpi-sub">${d.sub}</span>` : "") +
+                `</div>`
+              );
+          }
+
+          renderKpis(null);
 
           // 4. Scales
           const xScale = d3.scaleTime()
@@ -426,7 +835,6 @@
 
           // 7. Milestone annotations (Start & 100%)
           const formatHM = d3.timeFormat("%H:%M");
-          const formatHMS = d3.timeFormat("%H:%M:%S");
 
           function addMilestone(point, label, { labelOffsetX, labelY, anchor }) {
             if (!point) return;
@@ -478,6 +886,154 @@
               }
             );
           }
+
+          // 7b. Tapo auto-off threshold simulation & overlay
+          //     Rule: after power rises above threshold, cut off once power stays
+          //     strictly below thresholdW continuously for >= durationMin minutes
+          //     while the smart plug is still ON.
+          const activePower = firstActive
+            ? powerData.filter((d) => d.time >= firstActive.time && d.onOff)
+            : [];
+
+          function simulateTapo(thresholdW, durationMin) {
+            let armed = false;
+            let belowStart = null;
+            const waitMs = durationMin * 60000;
+
+            for (const d of activePower) {
+              if (!armed) {
+                if (d.powerW >= thresholdW) armed = true;
+                continue;
+              }
+              if (d.powerW < thresholdW) {
+                if (belowStart === null) belowStart = d.time;
+                if (d.time - belowStart >= waitMs) {
+                  return { belowStart, trigger: d };
+                }
+              } else {
+                belowStart = null;
+              }
+            }
+            return null;
+          }
+
+          function batteryAtOrBefore(time) {
+            let latest = null;
+            for (const b of batteryData) {
+              if (b.time <= time) latest = b.batteryPct;
+              else break;
+            }
+            return latest;
+          }
+
+          // Pick the lowest 0.5 W step that triggers at/after 100% for a 1-min wait
+          function findDefaultThreshold() {
+            for (let w = 1.0; w <= 15.0; w += 0.5) {
+              const res = simulateTapo(w, 1);
+              if (res && (!firstFull || res.trigger.time >= firstFull.time)) {
+                return w;
+              }
+            }
+            return 5.0;
+          }
+
+          const tapoGroup = g.append("g").attr("class", "tapo-layer");
+
+          function updateTapo(thresholdW, durationMin) {
+            tapoGroup.selectAll("*").remove();
+            if (!Number.isFinite(thresholdW) || thresholdW <= 0 || !Number.isFinite(durationMin) || durationMin < 1) {
+              return;
+            }
+
+            const yThr = Math.max(0, Math.min(height, yPowerScale(thresholdW)));
+
+            // Horizontal threshold line + left label
+            tapoGroup.append("line")
+              .attr("class", "tapo-threshold-line")
+              .attr("x1", 0)
+              .attr("x2", width)
+              .attr("y1", yThr)
+              .attr("y2", yThr);
+
+            tapoGroup.append("text")
+              .attr("class", "tapo-label")
+              .attr("x", 6)
+              .attr("y", Math.max(12, yThr - 5))
+              .text(`Tapo < ${thresholdW} W`);
+
+            const result = simulateTapo(thresholdW, durationMin);
+
+            if (result) {
+              const xStart = xScale(result.belowStart);
+              const xTrig = xScale(result.trigger.time);
+              const yTrig = yPowerScale(result.trigger.powerW);
+              const pct = batteryAtOrBefore(result.trigger.time);
+
+              // Shaded confirmation window (e.g., 1 min continuously below threshold)
+              tapoGroup.append("rect")
+                .attr("class", "tapo-wait-band")
+                .attr("x", xStart)
+                .attr("y", 0)
+                .attr("width", Math.max(2, xTrig - xStart))
+                .attr("height", height);
+
+              // Vertical shutoff line & dot on the power curve
+              tapoGroup.append("line")
+                .attr("class", "tapo-trigger-line")
+                .attr("x1", xTrig)
+                .attr("x2", xTrig)
+                .attr("y1", 0)
+                .attr("y2", height);
+
+              tapoGroup.append("circle")
+                .attr("class", "tapo-trigger-dot")
+                .attr("cx", xTrig)
+                .attr("cy", yTrig)
+                .attr("r", 4);
+
+              const nearLeft = xTrig < 140;
+              tapoGroup.append("text")
+                .attr("class", "tapo-label")
+                .attr("x", nearLeft ? xTrig + 6 : xTrig - 6)
+                .attr("y", Math.max(14, yThr - 6))
+                .attr("text-anchor", nearLeft ? "start" : "end")
+                .text(`Off ${formatHM(result.trigger.time)} (${pct !== null ? pct + "%" : "?"})`);
+
+              const deltaMin = firstFull
+                ? (result.trigger.time - firstFull.time) / 60000
+                : null;
+              const deltaStr = deltaMin !== null
+                ? ` (${deltaMin >= 0 ? "+" : ""}${deltaMin.toFixed(1)}m vs 100%)`
+                : "";
+
+              renderKpis({
+                label: `Tapo Shutoff (<${thresholdW}W · ${durationMin}m)`,
+                value: `${formatHMS(result.trigger.time)}`,
+                sub: `${pct !== null ? pct + "%" : ""}${deltaStr}`,
+                cls: "kpi-tapo"
+              });
+            } else {
+              renderKpis({
+                label: `Tapo Shutoff (<${thresholdW}W · ${durationMin}m)`,
+                value: "Never triggers",
+                sub: "raise W threshold",
+                cls: "kpi-tapo"
+              });
+            }
+          }
+
+          const defaultW = findDefaultThreshold();
+          const tapoBox = tapoSelector ? document.querySelector(tapoSelector) : null;
+          if (tapoBox) {
+            const wattsInput = tapoBox.querySelector(".tapo-watts");
+            const minsInput = tapoBox.querySelector(".tapo-mins");
+            wattsInput.value = defaultW;
+
+            const onInput = () => updateTapo(+wattsInput.value, Math.max(1, +minsInput.value));
+            wattsInput.addEventListener("input", onInput);
+            minsInput.addEventListener("input", onInput);
+          }
+          updateTapo(defaultW, 1);
 
           // 8. Rollover interactivity
           const hoverGroup = g.append("g").style("display", "none");
@@ -584,8 +1140,10 @@
         });
     }
 
-    // Render both phones using the same reusable chart function
+    // Render all charging sessions using the same reusable chart function
     renderChargingChart({
+      kpiSelector: "#kpi-tecno",
+      tapoSelector: "#tapo-tecno",
       wrapSelector: "#wrap-tecno",
       chartSelector: "#chart-tecno",
       tooltipSelector: "#tooltip-tecno",
@@ -594,6 +1152,19 @@
     });
 
     renderChargingChart({
+      kpiSelector: "#kpi-tecno-nov26",
+      tapoSelector: "#tapo-tecno-nov26",
+      wrapSelector: "#wrap-tecno-nov26",
+      chartSelector: "#chart-tecno-nov26",
+      tooltipSelector: "#tooltip-tecno-nov26",
+      powerCsvPath: "../data/20261126-techno-spark-readings.csv",
+      batteryCsvPath: "../data/20261126-techno-spark-battery_history.csv",
+      maxMinutesAfterFull: 5
+    });
+
+    renderChargingChart({
+      kpiSelector: "#kpi-poco",
+      tapoSelector: "#tapo-poco",
       wrapSelector: "#wrap-poco",
       chartSelector: "#chart-poco",
       tooltipSelector: "#tooltip-poco",
@@ -602,11 +1173,44 @@
     });
 
     renderChargingChart({
+      kpiSelector: "#kpi-poco-nov25",
+      tapoSelector: "#tapo-poco-nov25",
+      wrapSelector: "#wrap-poco-nov25",
+      chartSelector: "#chart-poco-nov25",
+      tooltipSelector: "#tooltip-poco-nov25",
+      powerCsvPath: "../data/20261125-poco-x6-readings.csv",
+      batteryCsvPath: "../data/20261125-poco-x6-battery_history.csv"
+    });
+
+    renderChargingChart({
+      kpiSelector: "#kpi-poco-nov27",
+      tapoSelector: "#tapo-poco-nov27",
+      wrapSelector: "#wrap-poco-nov27",
+      chartSelector: "#chart-poco-nov27",
+      tooltipSelector: "#tooltip-poco-nov27",
+      powerCsvPath: "../data/20261127-poco-x6-readings.csv",
+      batteryCsvPath: "../data/20261127-poco-x6-battery_history.csv",
+      maxMinutesAfterFull: 5
+    });
+
+    renderChargingChart({
+      kpiSelector: "#kpi-xiaomi",
+      tapoSelector: "#tapo-xiaomi",
       wrapSelector: "#wrap-xiaomi",
       chartSelector: "#chart-xiaomi",
       tooltipSelector: "#tooltip-xiaomi",
       powerCsvPath: "../data/20261123-xiaomi-12-pro-readings.csv",
       batteryCsvPath: "../data/20261123-xiaomi-12-pro-battery_history.csv"
+    });
+
+    renderChargingChart({
+      kpiSelector: "#kpi-xiaomi-nov25",
+      tapoSelector: "#tapo-xiaomi-nov25",
+      wrapSelector: "#wrap-xiaomi-nov25",
+      chartSelector: "#chart-xiaomi-nov25",
+      tooltipSelector: "#tooltip-xiaomi-nov25",
+      powerCsvPath: "../data/20261125-xiaomi-12-pro-readings.csv",
+      batteryCsvPath: "../data/20261125-xiaomi-12-pro-battery_history.csv"
     });
   </script>
 </body>

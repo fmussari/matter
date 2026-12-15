@@ -13,6 +13,7 @@
     "toggle": "tsx src/cli.ts toggle",
     "list": "tsx src/cli.ts list",
     "unpair": "tsx src/cli.ts unpair",
+    "charts": "node charts/serve.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

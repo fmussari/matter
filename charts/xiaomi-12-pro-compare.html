@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xiaomi 12 Pro — Nov 22 vs. Nov 23 Charging Comparison (D3.js)</title>
+  <title>Xiaomi 12 Pro — Nov 22, Nov 23 &amp; Nov 25 Charging Comparison (D3.js)</title>
   <style>
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -17,7 +17,7 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
+      gap: 1.5rem;
     }
 
     .steps-nav {
@@ -62,30 +62,32 @@
     p.subtitle {
       margin: 0 0 1rem;
       color: #64748b;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 0.85rem;
-      margin-bottom: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
     }
 
     .stat-box {
       border: 1px solid #e2e8f0;
-      border-left-width: 4px;
-      border-radius: 8px;
-      padding: 0.7rem 0.9rem;
+      border-left-width: 3px;
+      border-radius: 7px;
+      padding: 0.55rem 0.8rem;
       background: #f8fafc;
-      font-size: 0.86rem;
-      line-height: 1.5;
+      font-size: 0.81rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
     }
 
     .stat-title {
       font-weight: 600;
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.15rem;
       color: #0f172a;
+      font-size: 0.84rem;
     }
 
     .stat-meta {
@@ -94,9 +96,9 @@
 
     .legend {
       display: flex;
-      gap: 1.5rem;
+      gap: 1.25rem;
       margin-bottom: 0.75rem;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: #334155;
       flex-wrap: wrap;
     }
@@ -105,6 +107,11 @@
       display: flex;
       align-items: center;
       gap: 0.45rem;
+    }
+
+    .legend-file {
+      font-size: 0.72rem;
+      color: #64748b;
     }
 
     .swatch {
@@ -195,6 +202,22 @@
       stroke-width: 2.2;
     }
 
+    .line-nov25 {
+      fill: none;
+      stroke: #7c3aed;
+      stroke-width: 2.2;
+    }
+
+    .milestone-dot {
+      stroke: #ffffff;
+      stroke-width: 1.5;
+    }
+
+    .milestone-label {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
     .crosshair-line {
       stroke: #64748b;
       stroke-width: 1;
@@ -221,14 +244,15 @@
     <nav class="steps-nav">
       <a href="step1-power.html">Step 1: Power</a>
       <a href="step2-power-and-battery.html">Step 2: + Battery</a>
-      <a href="step3-interactive.html">Step 3: All 3 Phones</a>
-      <a href="xiaomi-12-pro-compare.html" class="active">Xiaomi 12 Pro: Nov 22 vs 23</a>
+      <a href="step3-interactive.html">Step 3: All Charts</a>
+      <a href="xiaomi-12-pro-compare.html" class="active">Xiaomi 12 Pro Compare</a>
     </nav>
 
+    <!-- Card 1: Power Comparison (Nov 22, Nov 23, Nov 25) -->
     <section class="card">
-      <h1>Xiaomi 12 Pro — Charging Power Comparison (Nov 22 vs. Nov 23)</h1>
+      <h1>Xiaomi 12 Pro — Charging Power Comparison (Nov 22, Nov 23 &amp; Nov 25)</h1>
       <p class="subtitle">
-        Aligned to <strong>t = 0 min</strong> when each session starts drawing power (pre-charge idle trimmed so both curves overlap directly).
+        Aligned to <strong>t = 0 min</strong> when each session starts drawing power (pre-charge idle trimmed so all three sessions overlap directly).
       </p>
 
       <div id="stats" class="stats-grid"></div>
@@ -236,44 +260,63 @@
       <div class="legend">
         <div class="legend-item">
           <span class="swatch" style="background: #ea580c;"></span>
-          Nov 22 (<code>20261122-xiami-pro-readings.csv</code>)
+          Nov 22 <code class="legend-file">20261122-xiami-pro-readings.csv</code>
         </div>
         <div class="legend-item">
           <span class="swatch" style="background: #2563eb;"></span>
-          Nov 23 (<code>20261123-xiaomi-12-pro-readings.csv</code>)
+          Nov 23 <code class="legend-file">20261123-xiaomi-12-pro-readings.csv</code>
+        </div>
+        <div class="legend-item">
+          <span class="swatch" style="background: #7c3aed;"></span>
+          Nov 25 <code class="legend-file">20261125-xiaomi-12-pro-readings.csv</code>
         </div>
       </div>
 
-      <div id="wrap-compare" class="chart-wrap">
-        <div id="chart-compare"></div>
-        <div id="tooltip-compare" class="tooltip"></div>
+      <div id="wrap-power" class="chart-wrap">
+        <div id="chart-power"></div>
+        <div id="tooltip-power" class="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Card 2: Battery Level Comparison (Nov 23 vs Nov 25) -->
+    <section class="card">
+      <h1>Xiaomi 12 Pro — Battery Level Comparison (Nov 23 vs. Nov 25)</h1>
+      <p class="subtitle">
+        Aligned to the same <strong>t = 0 min</strong> charging start (no battery log recorded on Nov 22).
+      </p>
+
+      <div class="legend">
+        <div class="legend-item">
+          <span class="swatch" style="background: #2563eb;"></span>
+          Nov 23 <code class="legend-file">20261123-xiaomi-12-pro-battery_history.csv</code>
+        </div>
+        <div class="legend-item">
+          <span class="swatch" style="background: #7c3aed;"></span>
+          Nov 25 <code class="legend-file">20261125-xiaomi-12-pro-battery_history.csv</code>
+        </div>
+      </div>
+
+      <div id="wrap-battery" class="chart-wrap">
+        <div id="chart-battery"></div>
+        <div id="tooltip-battery" class="tooltip"></div>
       </div>
     </section>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script>
-    const outerWidth = 880;
-    const outerHeight = 420;
-    const margin = { top: 20, right: 30, bottom: 50, left: 60 };
-
-    const width = outerWidth - margin.left - margin.right;
-    const height = outerHeight - margin.top - margin.bottom;
-
-    const svg = d3.select("#chart-compare")
-      .append("svg")
-      .attr("viewBox", `0 0 ${outerWidth} ${outerHeight}`)
-      .style("width", "100%")
-      .style("height", "auto");
-
-    const g = svg.append("g")
-      .attr("transform", `translate(${margin.left}, ${margin.top})`);
-
     const formatHMS = d3.timeFormat("%H:%M:%S");
 
-    // Helper: deduplicate rows by timestamp, trim long idle periods,
-    // and compute elapsed minutes relative to first active power draw (t = 0).
-    function prepareSession(rawRows) {
+    function formatMinSec(minutes) {
+      const sign = minutes < 0 ? "-" : "";
+      const totalSec = Math.round(Math.abs(minutes) * 60);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${sign}${m}m ${String(s).padStart(2, "0")}s`;
+    }
+
+    // Deduplicate smart-plug rows, trim pre/post idle, align t = 0 at first power > 0
+    function preparePowerSession(rawRows) {
       const byTimestamp = new Map();
       for (const d of rawRows) {
         if (!Number.isNaN(d.time.getTime()) && !Number.isNaN(d.powerW)) {
@@ -291,9 +334,8 @@
         }
       }
 
-      if (firstActive === -1) return { points: [], stats: null };
+      if (firstActive === -1) return { points: [], t0: null, minTime: null, maxTime: null, stats: null };
 
-      // Keep 1 zero-watt point before start and 1 after end for clean edges
       const startIdx = Math.max(0, firstActive - 1);
       const endIdx = Math.min(sorted.length - 1, lastActive + 1);
       const t0 = sorted[firstActive].time;
@@ -303,7 +345,6 @@
         elapsedMin: (d.time - t0) / 60000
       }));
 
-      // Estimate energy (Wh) by integrating activePowerW over time (trapezoidal rule)
       let energyWh = 0;
       for (let i = 1; i < points.length; i++) {
         const dtHours = (points[i].time - points[i - 1].time) / 3600000;
@@ -315,6 +356,9 @@
 
       return {
         points,
+        t0,
+        minTime: sorted[0].time,
+        maxTime: sorted[sorted.length - 1].time,
         stats: {
           startClock: formatHMS(sorted[firstActive].time),
           endClock: formatHMS(sorted[lastActive].time),
@@ -325,212 +369,403 @@
       };
     }
 
-    function formatMinSec(minutes) {
-      const sign = minutes < 0 ? "-" : "";
-      const totalSec = Math.round(Math.abs(minutes) * 60);
-      const m = Math.floor(totalSec / 60);
-      const s = totalSec % 60;
-      return `${sign}${m}m ${String(s).padStart(2, "0")}s`;
+    function prepareBatterySession(rawBattery, powerSession) {
+      const points = rawBattery
+        .filter((d) => d.time >= powerSession.minTime && d.time <= powerSession.maxTime && !Number.isNaN(d.batteryPct))
+        .sort((a, b) => a.time - b.time)
+        .map((d) => ({
+          ...d,
+          elapsedMin: (d.time - powerSession.t0) / 60000
+        }));
+
+      const firstCharging = points.find((d) => d.charging);
+      const firstFull = points.find((d) => d.batteryPct >= 100);
+      return {
+        points,
+        startPct: firstCharging ? firstCharging.batteryPct : (points[0] ? points[0].batteryPct : null),
+        endPct: points.length ? points[points.length - 1].batteryPct : null,
+        fullMin: firstFull ? firstFull.elapsedMin : null,
+        firstFull
+      };
     }
 
-    const loadCsv = (path) =>
+    const loadPowerCsv = (path) =>
       d3.csv(path, (row) => ({
         time: new Date(`${row.date}T${row.ccs_time}-04:00`),
         powerW: +row.activePowerW
       }));
 
-    Promise.all([
-      loadCsv("../data/20261122-xiami-pro-readings.csv"),
-      loadCsv("../data/20261123-xiaomi-12-pro-readings.csv")
-    ])
-      .then(([rawNov22, rawNov23]) => {
-        const nov22 = prepareSession(rawNov22);
-        const nov23 = prepareSession(rawNov23);
+    const loadBatteryCsv = (path) =>
+      d3.csv(path, (row) => ({
+        time: new Date(+row["Unix Time"]),
+        batteryPct: +row["Battery Level"],
+        charging: row["Charging"] === "true"
+      }));
 
-        // Render summary stats cards
-        const summaries = [
-          { label: "Nov 22 Session", color: "#ea580c", stats: nov22.stats },
-          { label: "Nov 23 Session", color: "#2563eb", stats: nov23.stats }
+    Promise.all([
+      loadPowerCsv("../data/20261122-xiami-pro-readings.csv"),
+      loadPowerCsv("../data/20261123-xiaomi-12-pro-readings.csv"),
+      loadPowerCsv("../data/20261125-xiaomi-12-pro-readings.csv"),
+      loadBatteryCsv("../data/20261123-xiaomi-12-pro-battery_history.csv"),
+      loadBatteryCsv("../data/20261125-xiaomi-12-pro-battery_history.csv")
+    ])
+      .then(([rawP22, rawP23, rawP25, rawB23, rawB25]) => {
+        const p22 = preparePowerSession(rawP22);
+        const p23 = preparePowerSession(rawP23);
+        const p25 = preparePowerSession(rawP25);
+        const b23 = prepareBatterySession(rawB23, p23);
+        const b25 = prepareBatterySession(rawB25, p25);
+
+        const sessions = [
+          { key: "nov22", label: "Nov 22", color: "#ea580c", lineClass: "line-nov22", power: p22, battery: null },
+          { key: "nov23", label: "Nov 23", color: "#2563eb", lineClass: "line-nov23", power: p23, battery: b23 },
+          { key: "nov25", label: "Nov 25", color: "#7c3aed", lineClass: "line-nov25", power: p25, battery: b25 }
         ];
 
+        // 1. Render summary stat cards
         d3.select("#stats")
           .selectAll(".stat-box")
-          .data(summaries)
+          .data(sessions)
           .join("div")
           .attr("class", "stat-box")
           .style("border-left-color", (d) => d.color)
-          .html((d) =>
-            `<div class="stat-title">${d.label}</div>` +
-            `<div class="stat-meta">` +
-              `Window: <strong>${d.stats.startClock} – ${d.stats.endClock}</strong> (${d.stats.durationMin.toFixed(1)} min)<br/>` +
-              `Peak: <strong>${d.stats.peakW.toFixed(1)} W</strong> · ` +
-              `Integrated Energy: <strong>${d.stats.energyWh.toFixed(1)} Wh</strong>` +
-            `</div>`
-          );
-
-        // Shared scales across both sessions
-        const allPoints = [...nov22.points, ...nov23.points];
-
-        const xScale = d3.scaleLinear()
-          .domain(d3.extent(allPoints, (d) => d.elapsedMin))
-          .nice()
-          .range([0, width]);
-
-        const yScale = d3.scaleLinear()
-          .domain([0, d3.max(allPoints, (d) => d.powerW)])
-          .nice()
-          .range([height, 0]);
-
-        // Gridlines & axes
-        g.append("g")
-          .attr("class", "grid")
-          .call(
-            d3.axisLeft(yScale)
-              .ticks(7)
-              .tickSize(-width)
-              .tickFormat("")
-          );
-
-        g.append("g")
-          .attr("class", "axis")
-          .attr("transform", `translate(0, ${height})`)
-          .call(d3.axisBottom(xScale).ticks(8).tickFormat((d) => `${d} min`));
-
-        g.append("g")
-          .attr("class", "axis")
-          .call(d3.axisLeft(yScale).ticks(7));
-
-        g.append("text")
-          .attr("class", "axis-label")
-          .attr("x", width / 2)
-          .attr("y", height + 40)
-          .attr("text-anchor", "middle")
-          .text("Elapsed Time Since Charging Started (minutes)");
-
-        g.append("text")
-          .attr("class", "axis-label")
-          .attr("transform", "rotate(-90)")
-          .attr("x", -height / 2)
-          .attr("y", -44)
-          .attr("text-anchor", "middle")
-          .text("Active Power (W)");
-
-        // Line generator (shared X and Y scales!)
-        const powerLine = d3.line()
-          .x((d) => xScale(d.elapsedMin))
-          .y((d) => yScale(d.powerW));
-
-        g.append("path")
-          .datum(nov22.points)
-          .attr("class", "line-nov22")
-          .attr("d", powerLine);
-
-        g.append("path")
-          .datum(nov23.points)
-          .attr("class", "line-nov23")
-          .attr("d", powerLine);
-
-        // Rollover interactivity for both curves
-        const hoverGroup = g.append("g").style("display", "none");
-
-        const crosshair = hoverGroup.append("line")
-          .attr("class", "crosshair-line")
-          .attr("y1", 0)
-          .attr("y2", height);
-
-        const dotNov22 = hoverGroup.append("circle")
-          .attr("class", "focus-dot")
-          .attr("fill", "#ea580c")
-          .attr("r", 5);
-
-        const dotNov23 = hoverGroup.append("circle")
-          .attr("class", "focus-dot")
-          .attr("fill", "#2563eb")
-          .attr("r", 5);
-
-        const tooltip = d3.select("#tooltip-compare");
-        const chartWrap = document.querySelector("#wrap-compare");
-        const bisectMin = d3.bisector((d) => d.elapsedMin);
-
-        function nearestInRange(points, targetMin) {
-          if (!points.length) return null;
-          if (targetMin < points[0].elapsedMin || targetMin > points[points.length - 1].elapsedMin) {
-            return null;
-          }
-          return points[bisectMin.center(points, targetMin)];
-        }
-
-        g.append("rect")
-          .attr("width", width)
-          .attr("height", height)
-          .attr("fill", "none")
-          .attr("pointer-events", "all")
-          .style("cursor", "crosshair")
-          .on("mouseenter", () => {
-            hoverGroup.style("display", null);
-            tooltip.style("opacity", 1);
-          })
-          .on("mouseleave", () => {
-            hoverGroup.style("display", "none");
-            tooltip.style("opacity", 0);
-          })
-          .on("mousemove", (event) => {
-            const [mouseX] = d3.pointer(event);
-            const hoverMin = xScale.invert(mouseX);
-
-            const p22 = nearestInRange(nov22.points, hoverMin);
-            const p23 = nearestInRange(nov23.points, hoverMin);
-
-            crosshair.attr("x1", mouseX).attr("x2", mouseX);
-
-            if (p22) {
-              dotNov22.style("display", null)
-                .attr("cx", xScale(p22.elapsedMin))
-                .attr("cy", yScale(p22.powerW));
-            } else {
-              dotNov22.style("display", "none");
-            }
-
-            if (p23) {
-              dotNov23.style("display", null)
-                .attr("cx", xScale(p23.elapsedMin))
-                .attr("cy", yScale(p23.powerW));
-            } else {
-              dotNov23.style("display", "none");
-            }
-
-            const row22 = p22
-              ? `<strong>${p22.powerW.toFixed(2)} W</strong> <span class="tooltip-clock">(${formatHMS(p22.time)})</span>`
-              : "—";
-            const row23 = p23
-              ? `<strong>${p23.powerW.toFixed(2)} W</strong> <span class="tooltip-clock">(${formatHMS(p23.time)})</span>`
-              : "—";
-
-            tooltip.html(
-              `<div class="tooltip-time">t = ${formatMinSec(hoverMin)}</div>` +
-              `<div class="tooltip-row">` +
-                `<span class="tooltip-dot" style="background:#ea580c;"></span>` +
-                `Nov 22: ${row22}` +
-              `</div>` +
-              `<div class="tooltip-row">` +
-                `<span class="tooltip-dot" style="background:#3b82f6;"></span>` +
-                `Nov 23: ${row23}` +
+          .html((d) => {
+            const s = d.power.stats;
+            const battLine = d.battery && d.battery.startPct !== null
+              ? `Battery: <strong>${d.battery.startPct}% → ${d.battery.endPct}%</strong>` +
+                (d.battery.fullMin !== null ? ` (100% in ${d.battery.fullMin.toFixed(1)}m)` : "")
+              : `Battery: <em>not logged</em>`;
+            return (
+              `<div class="stat-title">${d.label} Session</div>` +
+              `<div class="stat-meta">` +
+                `Window: <strong>${s.startClock} – ${s.endClock}</strong> (${s.durationMin.toFixed(1)}m)<br/>` +
+                `Peak: <strong>${s.peakW.toFixed(1)} W</strong> · Energy: <strong>${s.energyWh.toFixed(1)} Wh</strong><br/>` +
+                `${battLine}` +
               `</div>`
             );
-
-            const [wrapX, wrapY] = d3.pointer(event, chartWrap);
-            const tipWidth = tooltip.node().offsetWidth;
-            const flipLeft = wrapX + tipWidth + 20 > chartWrap.clientWidth;
-            const left = flipLeft ? wrapX - tipWidth - 14 : wrapX + 14;
-            const top = Math.max(8, wrapY - 24);
-
-            tooltip
-              .style("left", `${left}px`)
-              .style("top", `${top}px`);
           });
+
+        // Shared elapsed-minute domain across both charts so they align vertically
+        const allPowerPoints = sessions.flatMap((s) => s.power.points);
+        const xDomain = d3.extent(allPowerPoints, (d) => d.elapsedMin);
+        const bisectMin = d3.bisector((d) => d.elapsedMin);
+
+        // =====================================================================
+        // CHART 1: POWER COMPARISON (Nov 22, Nov 23, Nov 25)
+        // =====================================================================
+        (function renderPowerChart() {
+          const outerWidth = 880;
+          const outerHeight = 400;
+          const margin = { top: 20, right: 30, bottom: 50, left: 60 };
+          const width = outerWidth - margin.left - margin.right;
+          const height = outerHeight - margin.top - margin.bottom;
+
+          const svg = d3.select("#chart-power")
+            .append("svg")
+            .attr("viewBox", `0 0 ${outerWidth} ${outerHeight}`)
+            .style("width", "100%")
+            .style("height", "auto");
+
+          const g = svg.append("g")
+            .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+          const xScale = d3.scaleLinear().domain(xDomain).nice().range([0, width]);
+          const yScale = d3.scaleLinear()
+            .domain([0, d3.max(allPowerPoints, (d) => d.powerW)])
+            .nice()
+            .range([height, 0]);
+
+          g.append("g")
+            .attr("class", "grid")
+            .call(d3.axisLeft(yScale).ticks(7).tickSize(-width).tickFormat(""));
+
+          g.append("g")
+            .attr("class", "axis")
+            .attr("transform", `translate(0, ${height})`)
+            .call(d3.axisBottom(xScale).ticks(8).tickFormat((d) => `${d} min`));
+
+          g.append("g")
+            .attr("class", "axis")
+            .call(d3.axisLeft(yScale).ticks(7));
+
+          g.append("text")
+            .attr("class", "axis-label")
+            .attr("x", width / 2)
+            .attr("y", height + 40)
+            .attr("text-anchor", "middle")
+            .text("Elapsed Time Since Charging Started (minutes)");
+
+          g.append("text")
+            .attr("class", "axis-label")
+            .attr("transform", "rotate(-90)")
+            .attr("x", -height / 2)
+            .attr("y", -44)
+            .attr("text-anchor", "middle")
+            .text("Active Power (W)");
+
+          const powerLine = d3.line()
+            .x((d) => xScale(d.elapsedMin))
+            .y((d) => yScale(d.powerW));
+
+          for (const s of sessions) {
+            g.append("path")
+              .datum(s.power.points)
+              .attr("class", s.lineClass)
+              .attr("d", powerLine);
+          }
+
+          // Rollover interactivity
+          const hoverGroup = g.append("g").style("display", "none");
+          const crosshair = hoverGroup.append("line")
+            .attr("class", "crosshair-line")
+            .attr("y1", 0)
+            .attr("y2", height);
+
+          const dots = sessions.map((s) =>
+            hoverGroup.append("circle")
+              .attr("class", "focus-dot")
+              .attr("fill", s.color)
+              .attr("r", 5)
+          );
+
+          const tooltip = d3.select("#tooltip-power");
+          const chartWrap = document.querySelector("#wrap-power");
+
+          function nearestInRange(points, targetMin) {
+            if (!points.length) return null;
+            if (targetMin < points[0].elapsedMin || targetMin > points[points.length - 1].elapsedMin) {
+              return null;
+            }
+            return points[bisectMin.center(points, targetMin)];
+          }
+
+          g.append("rect")
+            .attr("width", width)
+            .attr("height", height)
+            .attr("fill", "none")
+            .attr("pointer-events", "all")
+            .style("cursor", "crosshair")
+            .on("mouseenter", () => {
+              hoverGroup.style("display", null);
+              tooltip.style("opacity", 1);
+            })
+            .on("mouseleave", () => {
+              hoverGroup.style("display", "none");
+              tooltip.style("opacity", 0);
+            })
+            .on("mousemove", (event) => {
+              const [mouseX] = d3.pointer(event);
+              const hoverMin = xScale.invert(mouseX);
+              crosshair.attr("x1", mouseX).attr("x2", mouseX);
+
+              const rowsHtml = sessions.map((s, idx) => {
+                const pt = nearestInRange(s.power.points, hoverMin);
+                if (pt) {
+                  dots[idx].style("display", null)
+                    .attr("cx", xScale(pt.elapsedMin))
+                    .attr("cy", yScale(pt.powerW));
+                  return (
+                    `<div class="tooltip-row">` +
+                      `<span class="tooltip-dot" style="background:${s.color};"></span>` +
+                      `${s.label}: <strong>${pt.powerW.toFixed(2)} W</strong> ` +
+                      `<span class="tooltip-clock">(${formatHMS(pt.time)})</span>` +
+                    `</div>`
+                  );
+                }
+                dots[idx].style("display", "none");
+                return (
+                  `<div class="tooltip-row">` +
+                    `<span class="tooltip-dot" style="background:${s.color};"></span>` +
+                    `${s.label}: —` +
+                  `</div>`
+                );
+              }).join("");
+
+              tooltip.html(`<div class="tooltip-time">t = ${formatMinSec(hoverMin)}</div>${rowsHtml}`);
+
+              const [wrapX, wrapY] = d3.pointer(event, chartWrap);
+              const tipWidth = tooltip.node().offsetWidth;
+              const flipLeft = wrapX + tipWidth + 20 > chartWrap.clientWidth;
+              tooltip
+                .style("left", `${flipLeft ? wrapX - tipWidth - 14 : wrapX + 14}px`)
+                .style("top", `${Math.max(8, wrapY - 24)}px`);
+            });
+        })();
+
+        // =====================================================================
+        // CHART 2: BATTERY LEVEL COMPARISON (Nov 23 vs. Nov 25)
+        // =====================================================================
+        (function renderBatteryChart() {
+          const batterySessions = sessions.filter((s) => s.battery && s.battery.points.length);
+
+          const outerWidth = 880;
+          const outerHeight = 320;
+          const margin = { top: 20, right: 30, bottom: 50, left: 60 };
+          const width = outerWidth - margin.left - margin.right;
+          const height = outerHeight - margin.top - margin.bottom;
+
+          const svg = d3.select("#chart-battery")
+            .append("svg")
+            .attr("viewBox", `0 0 ${outerWidth} ${outerHeight}`)
+            .style("width", "100%")
+            .style("height", "auto");
+
+          const g = svg.append("g")
+            .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+          const xScale = d3.scaleLinear().domain(xDomain).nice().range([0, width]);
+          const yScale = d3.scaleLinear().domain([0, 100]).range([height, 0]);
+
+          g.append("g")
+            .attr("class", "grid")
+            .call(d3.axisLeft(yScale).ticks(5).tickSize(-width).tickFormat(""));
+
+          g.append("g")
+            .attr("class", "axis")
+            .attr("transform", `translate(0, ${height})`)
+            .call(d3.axisBottom(xScale).ticks(8).tickFormat((d) => `${d} min`));
+
+          g.append("g")
+            .attr("class", "axis")
+            .call(d3.axisLeft(yScale).ticks(5).tickFormat((d) => `${d}%`));
+
+          g.append("text")
+            .attr("class", "axis-label")
+            .attr("x", width / 2)
+            .attr("y", height + 40)
+            .attr("text-anchor", "middle")
+            .text("Elapsed Time Since Charging Started (minutes)");
+
+          g.append("text")
+            .attr("class", "axis-label")
+            .attr("transform", "rotate(-90)")
+            .attr("x", -height / 2)
+            .attr("y", -44)
+            .attr("text-anchor", "middle")
+            .text("Battery Level (%)");
+
+          const battLine = d3.line()
+            .x((d) => xScale(d.elapsedMin))
+            .y((d) => yScale(d.batteryPct));
+
+          batterySessions.forEach((s, idx) => {
+            g.append("path")
+              .datum(s.battery.points)
+              .attr("class", s.lineClass)
+              .attr("d", battLine);
+
+            // Subtle 100% milestone marker for each day
+            if (s.battery.firstFull) {
+              const xFull = xScale(s.battery.firstFull.elapsedMin);
+              g.append("circle")
+                .attr("class", "milestone-dot")
+                .attr("fill", s.color)
+                .attr("cx", xFull)
+                .attr("cy", yScale(100))
+                .attr("r", 4);
+
+              g.append("text")
+                .attr("class", "milestone-label")
+                .attr("fill", s.color)
+                .attr("x", xFull - 6)
+                .attr("y", 22 + idx * 16)
+                .attr("text-anchor", "end")
+                .text(`${s.label}: 100% at ${s.battery.fullMin.toFixed(1)}m`);
+            }
+          });
+
+          // Rollover interactivity
+          const hoverGroup = g.append("g").style("display", "none");
+          const crosshair = hoverGroup.append("line")
+            .attr("class", "crosshair-line")
+            .attr("y1", 0)
+            .attr("y2", height);
+
+          const dots = batterySessions.map((s) =>
+            hoverGroup.append("circle")
+              .attr("class", "focus-dot")
+              .attr("fill", s.color)
+              .attr("r", 5)
+          );
+
+          const tooltip = d3.select("#tooltip-battery");
+          const chartWrap = document.querySelector("#wrap-battery");
+
+          function batteryAt(points, targetMin) {
+            if (!points.length) return null;
+            if (targetMin < points[0].elapsedMin || targetMin > points[points.length - 1].elapsedMin) {
+              return null;
+            }
+            const idx = bisectMin.right(points, targetMin);
+            if (idx === 0) return { pct: points[0].batteryPct, time: points[0].time };
+            if (idx >= points.length) {
+              const last = points[points.length - 1];
+              return { pct: last.batteryPct, time: last.time };
+            }
+            const prev = points[idx - 1];
+            const next = points[idx];
+            const ratio = (targetMin - prev.elapsedMin) / (next.elapsedMin - prev.elapsedMin);
+            return {
+              pct: prev.batteryPct + ratio * (next.batteryPct - prev.batteryPct),
+              time: new Date(prev.time.getTime() + ratio * (next.time - prev.time))
+            };
+          }
+
+          g.append("rect")
+            .attr("width", width)
+            .attr("height", height)
+            .attr("fill", "none")
+            .attr("pointer-events", "all")
+            .style("cursor", "crosshair")
+            .on("mouseenter", () => {
+              hoverGroup.style("display", null);
+              tooltip.style("opacity", 1);
+            })
+            .on("mouseleave", () => {
+              hoverGroup.style("display", "none");
+              tooltip.style("opacity", 0);
+            })
+            .on("mousemove", (event) => {
+              const [mouseX] = d3.pointer(event);
+              const hoverMin = xScale.invert(mouseX);
+              crosshair.attr("x1", mouseX).attr("x2", mouseX);
+
+              const rowsHtml = batterySessions.map((s, idx) => {
+                const val = batteryAt(s.battery.points, hoverMin);
+                if (val) {
+                  dots[idx].style("display", null)
+                    .attr("cx", mouseX)
+                    .attr("cy", yScale(val.pct));
+                  return (
+                    `<div class="tooltip-row">` +
+                      `<span class="tooltip-dot" style="background:${s.color};"></span>` +
+                      `${s.label}: <strong>${Math.round(val.pct)}%</strong> ` +
+                      `<span class="tooltip-clock">(${formatHMS(val.time)})</span>` +
+                    `</div>`
+                  );
+                }
+                dots[idx].style("display", "none");
+                return (
+                  `<div class="tooltip-row">` +
+                    `<span class="tooltip-dot" style="background:${s.color};"></span>` +
+                    `${s.label}: —` +
+                  `</div>`
+                );
+              }).join("");
+
+              tooltip.html(`<div class="tooltip-time">t = ${formatMinSec(hoverMin)}</div>${rowsHtml}`);
+
+              const [wrapX, wrapY] = d3.pointer(event, chartWrap);
+              const tipWidth = tooltip.node().offsetWidth;
+              const flipLeft = wrapX + tipWidth + 20 > chartWrap.clientWidth;
+              tooltip
+                .style("left", `${flipLeft ? wrapX - tipWidth - 14 : wrapX + 14}px`)
+                .style("top", `${Math.max(8, wrapY - 24)}px`);
+            });
+        })();
       })
       .catch((err) => {
-        d3.select("#chart-compare")
+        d3.select("#chart-power")
           .append("div")
           .attr("class", "error")
           .html(`<strong>Could not load CSV:</strong> ${err.message}`);

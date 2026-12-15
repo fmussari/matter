@@ -49,6 +49,31 @@ npm run list
 npm run unpair
 ```
 
+## Charging Dashboards (D3.js)
+
+The `charts/` folder contains browser-based D3.js dashboards that read the raw smart-plug CSVs (`data/*-readings.csv`) and phone battery app exports (`data/*-battery_history.csv`) directly—no preprocessing or file merging required.
+
+### How to View Them
+
+Browsers block loading local CSV files over `file://`, so start the included zero-dependency local server (`charts/serve.mjs`):
+
+```powershell
+npm run charts
+```
+
+Then open **http://127.0.0.1:5173** in your browser (it redirects directly to the main dashboard). Press `Ctrl+C` to stop.
+
+*(To use a different port in PowerShell: `$env:PORT = 8080; npm run charts`.)*
+
+### Available Pages
+
+| Page | URL | What It Shows |
+|---|---|---|
+| **Main Dashboard** (`charts/step3-interactive.html`) | `/charts/step3-interactive.html` | Interactive dual-axis charts (**Active Power (W)** vs. **Battery Level (%)**) for all logged phone charging sessions: **Tecno Spark 40C** (Nov 23, Nov 26), **Poco X6** (Nov 23, Nov 25, Nov 27), and **Xiaomi 12 Pro** (Nov 23, Nov 25). Includes compact KPI cards (**Window**, **Peak**, **Integrated Energy**, **Tapo Shutoff**), Start & 100% milestone lines, rollover crosshair/tooltips, +5 min post-100% tail trimming on long sessions, and live **Tapo auto-off threshold** controls (`< W` for `N min`) showing the shaded confirmation window and predicted shutoff point. |
+| **Xiaomi 12 Pro Compare** (`charts/xiaomi-12-pro-compare.html`) | `/charts/xiaomi-12-pro-compare.html` | Multi-day comparison of **Xiaomi 12 Pro** sessions (**Nov 22**, **Nov 23**, and **Nov 25**) aligned to `t = 0 min` when charging starts (idle lead-in trimmed). Shows summary cards, a 3-curve **Power (W)** overlay, and a **Battery Level (%)** comparison for Nov 23 vs. Nov 25 with rollover tooltips. |
+| **Step 1: Power Only** (`charts/step1-power.html`) | `/charts/step1-power.html` | Minimal, commented D3.js starter plotting `activePowerW` over time from a single CSV. |
+| **Step 2: Power + Battery** (`charts/step2-power-and-battery.html`) | `/charts/step2-power-and-battery.html` | Commented D3.js progression adding a second CSV (`Promise.all`), right-hand Battery % axis, and Start / 100% vertical milestone lines. |
+
 ## Windows Networking Tips
 
 * **Bind to a specific network adapter** (helpful if `vEthernet (WSL)` or VPN adapters interfere with mDNS):
